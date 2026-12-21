@@ -1,0 +1,19 @@
+{
+  "name": "creek-playbooks",
+  "version": "0.1.0",
+  "description": "Self-contained, intent-routed playbooks for building, deploying, verifying, fixing, tuning, and operating apps on Creek for both registered and unregistered users.",
+  "author": {
+    "name": "Vincent Li",
+    "url": "https://github.com/lipowen"
+  },
+  "homepage": "https://github.com/lipowen/creek-playbooks",
+  "repository": "https://github.com/lipowen/creek-playbooks",
+  "license": "Apache-2.0",
+  "keywords": [
+    "creek",
+    "cloudflare-workers",
+    "deployment",
+    "verification",
+    "playbooks"
+  ]
+}
