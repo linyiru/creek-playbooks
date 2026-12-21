@@ -74,9 +74,12 @@ flowchart TD
     R --> A[Restate goal + run creek whoami --json]
     A --> D{Match intent}
 
+    D -->|Idea still fuzzy / ask me step by step| P0[discover]
     D -->|First version or feasibility check| P1[start]
+    D -->|Move existing project to Creek| P10[migrate-to-creek]
     D -->|Compare layout/style options| P2[prototype]
     D -->|Deploy verified work| P3[ship]
+    D -->|Graduate sandbox to prod| P11[promote]
     D -->|Test live URL before sharing| P4[verify]
     D -->|Modify app & keep old data| P5[change]
     D -->|Deploy failed or broken live| P6[bug-fix]
@@ -84,7 +87,11 @@ flowchart TD
     D -->|Broken prod release| P8[rollback]
     D -->|DB, env keys, domains, cleanup| P9[operate]
 
+    P0 -. brief confirmed .-> P1
+    P0 -. compare looks .-> P2
     P1 --> P3
+    P10 --> P3
+    P11 --> P3
     P2 -. pick option .-> P1
     P3 --> P4
     P5 --> P3
@@ -103,10 +110,13 @@ Ask in plain language — you never need to name a playbook:
 
 | Playbook | Intent | Needs `creek login`? | Evidence delivered |
 |---|---|---|---|
+| [`discover`](skills/creek-mode/playbooks/discover.md) | Guide an undecided user step by step (one plain-language question per turn, max 4 turns) | No | One-page v1 brief, exclusions, done criteria, Creek/login fit, next step |
 | [`start`](skills/creek-mode/playbooks/start.md) | One sentence to smallest working app, or read-only "can Creek do this?" check | Depends on features | Goal summary, capability verdict, local build, live URL (or table for read-only) |
+| [`migrate-to-creek`](skills/creek-mode/playbooks/migrate-to-creek.md) | Move an existing local/external project (Next.js, Astro, Vite, Wrangler, monorepo) onto Creek | Depends on features | Migration audit, `doctor` & build output, live URL + `proof` |
 | [`prototype`](skills/creek-mode/playbooks/prototype.md) | Compare 2–3 throwaway visual or interaction options behind one switcher | No | Scratch path, variant tradeoffs, visual/interaction notes, recommendation |
 | [`ship`](skills/creek-mode/playbooks/ship.md) | Deploy verified code with explicit `--sandbox` or `--prod` flags | No (sandbox) / Yes (prod) | Target mode, live URL, `sandboxId`/`deploymentId`, deploy `proof` |
-| [`verify`](skills/creek-mode/playbooks/verify.md) | Prove live behavior, mobile layout, and pre-share secret safety | No | `creek verify` JSON, write-then-read result, check script path, 375px & leak check |
+| [`promote`](skills/creek-mode/playbooks/promote.md) | Graduate an unregistered sandbox app into a permanent production project | Yes | Auth/scope check, claimed slug, attached/migrated resources, prod URL + `proof` |
+| [`verify`](skills/creek-mode/playbooks/verify.md) | Prove live behavior, mobile layout, secret/PII exposure, and query/input safety | No | `creek verify` JSON, write-then-read result, check script path, 375px & safety checks |
 | [`change`](skills/creek-mode/playbooks/change.md) | Update an existing app without breaking old behavior or data | Yes for `db migrate` | Before/after live checks, migration output (if prod), updated URL + `proof` |
 | [`bug-fix`](skills/creek-mode/playbooks/bug-fix.md) | Diagnose failures, pasted errors, or screenshots with evidence | Yes for `logs` / `doctor --last` | Classification, root cause, failing-then-passing live check, reverted attempts |
 | [`perf`](skills/creek-mode/playbooks/perf.md) | Measure live baseline, apply cheapest effective fixes first, stop at target | Optional (`metrics` needs login) | Before/after TTFB, total time, bytes table, kept & reverted changes |
@@ -140,10 +150,13 @@ All repository checks are tool-agnostic and run locally without consuming cloud 
 # 1. Static checks: manifests, frontmatter, playbook shape, links, wording rules
 node scripts/validate.mjs
 
-# 2. Deterministic CLI checks against the local stand-in server (zero cloud calls)
+# 2. Deterministic grader, safety, and preflight contract tests
+node --test evals/evidence.test.mjs
+
+# 3. Deterministic CLI checks against the local stand-in server (zero cloud calls)
 node evals/standin-self-test.mjs
 
-# 3. Optional behavioral scenario suite (see evals/README.md)
+# 4. Optional behavioral scenario suite (see evals/README.md)
 node evals/run-agent-evals.mjs
 ```
 
@@ -167,7 +180,7 @@ creek-playbooks/
 │   ├── plugin.json                 # Claude Code adapter manifest
 │   └── marketplace.json            # Claude Code marketplace catalog
 ├── skills/                         # Canonical Agent Skills source
-│   ├── creek-mode/                 # Intent router, references, 9 playbooks
+│   ├── creek-mode/                 # Intent router, preflight script, references, 12 playbooks
 │   └── creek-help/                 # Prompting guide & copyable recipes
 ├── docs/
 │   ├── quickstart.md

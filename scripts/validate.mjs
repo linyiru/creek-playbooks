@@ -6,9 +6,12 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const EXPECTED_PLAYBOOKS = [
+  "discover",
   "start",
+  "migrate-to-creek",
   "prototype",
   "ship",
+  "promote",
   "verify",
   "change",
   "bug-fix",
@@ -55,7 +58,7 @@ function fail(file, message) {
 
 function walkFiles(dir, out = []) {
   for (const entry of readdirSync(dir)) {
-    if (entry === ".git" || entry === "node_modules") continue;
+    if (entry === ".git" || entry === "node_modules" || entry === ".runs") continue;
     const full = join(dir, entry);
     const st = statSync(full);
     if (st.isDirectory()) walkFiles(full, out);

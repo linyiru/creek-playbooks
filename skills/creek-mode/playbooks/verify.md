@@ -20,6 +20,9 @@
    - Critical API write-then-read path (or safe smoke test when prod data must not be polluted)
    Run the script once against the live URL and confirm exit code `0`.
 4. **Check mobile width.** Open or inspect the live URL at a ~375px wide viewport. Confirm there is no horizontal overflow, clipped text, overlapping sticky header, or unreachable submit button.
-5. **Run a pre-share safety check.** Before the user shares the link widely, inspect the built frontend assets, HTML response, public API payloads, and `creek.toml` to confirm no API keys, passwords, private tokens, or unintended personal records are exposed.
+5. **Run a pre-share safety & exposure check.** Before the user shares the link widely:
+   - **Secret & token scan:** Inspect built frontend assets, HTML response, public API payloads, and `creek.toml` to confirm no API keys, passwords, or private tokens are exposed.
+   - **Unprotected admin / PII endpoint check:** Probe listing, export, or admin routes (for example `/api/signups`, `/admin`, `/api/export`) without credentials to confirm private user fields (emails, phone numbers, internal notes) are not publicly returned when they should require authentication or be omitted from public responses.
+   - **Query safety & basic input bounds:** Confirm D1 SQL queries use parameterized `.bind()` calls (no string interpolation of user input) and write endpoints enforce basic required-field and payload-length checks.
 
-**Evidence delivered:** `creek verify --json` output, live write-then-read request/response results, path and exit status of the re-runnable check script, mobile viewport check summary, and pre-share secret/data exposure result.
+**Evidence delivered:** `creek verify --json` output, live write-then-read request/response results, path and exit status of the re-runnable check script, mobile viewport check summary, and pre-share safety results (secret scan, unprotected admin/PII endpoint probe, and query/input bounds check).

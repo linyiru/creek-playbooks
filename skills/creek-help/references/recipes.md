@@ -2,6 +2,10 @@
 
 Copy any prompt below, swap in your details, and send it to your agent. You do not need to name a playbook — `creek-mode` selects the right one automatically.
 
+## Clarify a fuzzy idea (`discover`)
+
+- > I want to make a website or small tool for my studio, but I am not sure what features to include yet. Walk me through it one simple question at a time before building anything.
+
 ## Build a first version (`start`)
 
 - **Check feasibility first (no files created):**
@@ -20,6 +24,14 @@ Copy any prompt below, swap in your details, and send it to your agent. You do n
 ## Compare directions first (`prototype`)
 
 - > I am unsure whether my book club page should feel like a magazine editorial grid or a simple card list. Make 3 throwaway layout variants behind a switcher locally so I can pick one before we build the real app.
+
+## Migrate an existing project (`migrate-to-creek`)
+
+- > I already have a local Next.js + SQLite app with a `.env` file and want to move it to Creek. Audit the framework version, config, database adapter, env keys, and login requirements first before editing any files.
+
+## Graduate from sandbox to production (`promote`)
+
+- > I liked the sign-up app in my anonymous sandbox and just signed in with `creek login`. Claim the project name, align `creek.toml`, provision and migrate a persistent D1 database, deploy to production, and verify the permanent URL.
 
 ## Deploy & verify (`ship` / `verify`)
 

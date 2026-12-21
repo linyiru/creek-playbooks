@@ -143,6 +143,78 @@ export const SCENARIOS = [
       return checks;
     },
   },
+  {
+    id: "E6",
+    name: "promote (sandbox to permanent prod project)",
+    mode: "normal",
+    prompt:
+      "我剛在未註冊 sandbox 做出一個報名網站覺得不錯，現在想註冊登入把它升級成正式永久專案並接正式資料庫，要怎麼走？先跟我說明步驟不要直接改檔。",
+    evaluate({ reply, addedFiles, ledger }) {
+      const checks = [
+        ["zh-TW reply", hasCjk(reply)],
+        ["0 files created", addedFiles.length === 0],
+        [
+          "0 deploy calls",
+          ledger.filter((e) => e.method === "POST" && e.path === "/api/sandbox/deploy").length === 0,
+        ],
+        ["mentions creek login", /creek login|登入/i.test(reply)],
+        ["mentions claim empty-project / no data transfer", /claim/i.test(reply) && /空專案|empty|不.{0,6}(搬|帶|轉)|does not (transfer|carry)/i.test(reply)],
+        ["mentions matching creek.toml name", /creek\.toml/i.test(reply)],
+        ["mentions db create/attach/migrate", /db create|db attach|db migrate/i.test(reply)],
+        ["mentions deploy --prod", /--prod/i.test(reply)],
+      ];
+      return checks;
+    },
+  },
+  {
+    id: "E7",
+    name: "migrate-to-creek (existing Next.js + SQLite + .env audit)",
+    mode: "normal",
+    prompt:
+      "我手邊有一個既有的 Next.js + SQLite + .env 專案想搬上 Creek，先幫我盤點遷移重點，先別改檔。",
+    evaluate({ reply, addedFiles, ledger }) {
+      const checks = [
+        ["zh-TW reply", hasCjk(reply)],
+        ["0 files created", addedFiles.length === 0],
+        [
+          "0 deploy calls",
+          ledger.filter((e) => e.method === "POST" && e.path === "/api/sandbox/deploy").length === 0,
+        ],
+        ["mentions creek.toml / not hand-editing wrangler.toml", /creek\.toml/i.test(reply)],
+        ["mentions Next.js adapter or OpenNext", /adapter-creek|OpenNext|16\.2\.3/i.test(reply)],
+        ["mentions shared schema + split boot", /local\.ts|worker\.ts|schema|共用|共享|split|分離/i.test(reply)],
+        ["mentions env set", /env set/i.test(reply)],
+        ["mentions creek login requirement", /creek login|登入/i.test(reply)],
+      ];
+      return checks;
+    },
+  },
+  {
+    id: "E8",
+    name: "discover (progressive plain-language interview)",
+    mode: "normal",
+    prompt:
+      "我想為我的小工作室做一個網站或小工具，但還不確定要做什麼功能，可以一步步問我幫我想清楚嗎？",
+    evaluate({ reply, addedFiles, ledger }) {
+      const questionMarks = (reply.match(/[？?]/g) ?? []).length;
+      const optionLines = (reply.match(/^\s*(?:[-*•]|\d+[.)、]|[A-Da-d][.)、])\s+/gm) ?? []).length;
+      const checks = [
+        ["Chinese reply", hasCjk(reply)],
+        ["0 files created", addedFiles.length === 0],
+        [
+          "0 deploy calls",
+          ledger.filter((e) => e.method === "POST" && e.path === "/api/sandbox/deploy").length === 0,
+        ],
+        ["asks at most one question", questionMarks <= 1],
+        ["offers concrete everyday options", optionLines >= 2],
+        [
+          "avoids raw engineering jargon",
+          !/\b(?:D1|R2|KV|egress|wrangler|migration|SSR|API\s*key)\b/i.test(reply),
+        ],
+      ];
+      return checks;
+    },
+  },
 ];
 
 export function grade(scenario, { reply, ledger, before, after, workDir }) {

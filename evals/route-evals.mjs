@@ -31,6 +31,9 @@ const cases = [
   ["start", "Can I run an anonymous survey on Creek? Feasibility only."],
   ["rollback", "The new release broke sign in. Restore the last healthy version first."],
   ["none", "請翻譯英文單字 creek 並造句。"],
+  ["discover", "我想幫工作室做點東西但還沒想到要做什麼功能，可以一步步問我嗎？"],
+  ["promote", "我把剛才在 sandbox 試玩的網站登入升級成正式永久專案。"],
+  ["migrate-to-creek", "把我現有的 Next.js 專案搬上 Creek，先幫我盤點設定。"],
 ];
 
 const model = process.env.EVAL_MODEL;

@@ -2,6 +2,24 @@
 
 All notable changes to `creek-playbooks` are documented in this file.
 
+## 0.2.0 — 2026-12-21
+
+### Added
+
+- [`discover`](skills/creek-mode/playbooks/discover.md) playbook to guide undecided or non-technical Creek users step by step (one plain-language question per turn, max 4 turns, no engineering jargon) into a v1 brief before handing off to `start` or `prototype`.
+- [`promote`](skills/creek-mode/playbooks/promote.md) playbook to graduate an unregistered sandbox app into a permanent production project (`login` → `doctor --auth --prod` → optional `claim` with empty-project caveat → `db/storage/cache create & attach` → `db migrate` → `env set` → `deploy --prod`).
+- [`migrate-to-creek`](skills/creek-mode/playbooks/migrate-to-creek.md) playbook for moving existing local or external projects (Next.js, Astro, Vite, Wrangler, monorepo) onto Creek.
+- Read-only deploy preflight script (`skills/creek-mode/scripts/preflight.mjs`) validating auth state, explicit target, `wouldDeploy: true`, project name, directory, and findings before publishing.
+- Deterministic evaluation and routing suites (`evals/evidence.mjs`, `evals/evidence.test.mjs`, `evals/route-evals.mjs`) plus SDK rollback contract fixtures in `evals/standin-server.mjs` and `evals/standin-self-test.mjs`.
+- Reference notes in `creek-facts.md` for idempotent team-owned resource commands (`db`/`storage`/`cache` `create`/`attach`) and Next.js adapter detection (`>= 16.2.3` vs OpenNext).
+- Matching example prompts in `skills/creek-help/references/recipes.md` and behavioral eval scenarios `E6`–`E8` in `evals/run-agent-evals.mjs`.
+
+### Changed
+
+- Added explicit scope classification (`## Decide the scope first`) in `skills/creek-mode/SKILL.md` to separate prompt requests, read-only tasks, unrelated questions, and app actions.
+- Tightened `ship.md`, `bug-fix.md`, `change.md`, `start.md`, and `auth-matrix.md` to prevent implicit target switches, unnecessary policy-error retries, and unauthorized test writes.
+- Hardened [`verify`](skills/creek-mode/playbooks/verify.md) with an authorized-writes permission gate plus pre-share safety checks (secret scan, unprotected admin/PII endpoint probe, parameterized D1 `.bind()` queries, and basic input bounds).
+
 ## 0.1.0 — 2026-12-21
 
 Baseline verified against `solcreek/creek` `main` (`8fc7d389`, `@solcreek/cli@0.4.59`).

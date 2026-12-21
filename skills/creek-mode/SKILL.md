@@ -22,7 +22,7 @@ Classify the requested deliverable first. In a Creek workspace, app questions ma
 - **Unrelated** — Skip this skill for requests outside Creek software.
 - **Prompt** — For sample wording or instructions on using these playbooks, use [creek-help](../creek-help/SKILL.md) and stop. A sample request to deploy or roll back is still a request for wording.
 - **Task** — For feasibility, planning or an audit only, read the relevant playbook and report findings. Do not edit files, run a build, deploy or mutate remote state.
-  For an action, choose the route below. Honor explicit limits such as local-only or preview-only throughout all handoffs. Feasibility goes to start. An error code or unexpected app behavior goes to bug-fix. A request to restore production immediately takes priority. Adding a field goes to change, editing stored records goes to operate.
+  For an action, choose the route below. Honor explicit limits such as local-only or preview-only throughout all handoffs. Vague or undecided ideas asking for step-by-step guidance go to `discover` (read-only until the user confirms). Feasibility goes to start. An error code or unexpected app behavior goes to bug-fix. A request to restore production immediately takes priority. Adding a field goes to change, editing stored records goes to operate.
 
 Examples of scope decisions
 
@@ -51,10 +51,13 @@ Match the user's request to the primary playbook below and follow its steps in o
 
 | User intent | Playbook | Summary |
 |---|---|---|
+| Idea is still fuzzy or user wants step-by-step questions in plain language | [`playbooks/discover.md`](playbooks/discover.md) | Read-only interview (one question per turn, max 4 turns, no jargon) into a v1 brief, then hand off to `prototype` or `start` |
 | Wants a first working version from a short description, or asks "can Creek do this?" | [`playbooks/start.md`](playbooks/start.md) | Restate goal, check capability/auth fit (read-only if just asking), build smallest local version, hand off to `ship` |
+| Bringing an existing local or external project onto Creek | [`playbooks/migrate-to-creek.md`](playbooks/migrate-to-creek.md) | Audit framework/env/DB/outbound calls, map to `creek.toml` & adapter, run `doctor`, build, ship, verify |
 | Unsure about layout, style, or interaction and wants to compare options | [`playbooks/prototype.md`](playbooks/prototype.md) | Build 2–3 throwaway variants behind one switcher in a scratch folder; result is a decision |
 | Ready to deploy verified work live | [`playbooks/ship.md`](playbooks/ship.md) | Local check → `whoami` → `deploy --dry-run` → explicit `--sandbox` or `--prod` → inspect `proof` |
-| Wants proof the live site works, mobile check, or pre-share safety check | [`playbooks/verify.md`](playbooks/verify.md) | Run `creek verify`, real write-then-read, save re-runnable check script, 375px check, secret scan |
+| Graduating an unregistered sandbox app to a permanent production project | [`playbooks/promote.md`](playbooks/promote.md) | `login` + `doctor --auth --prod`, optional `claim` (empty project), create/attach/migrate resources, set env, deploy `--prod`, verify |
+| Wants proof the live site works, mobile check, or pre-share safety check | [`playbooks/verify.md`](playbooks/verify.md) | Run `creek verify`, real write-then-read, save re-runnable check script, 375px check, secret/PII/SQL safety check |
 | Adding features or updating an existing app without breaking old behavior or data | [`playbooks/change.md`](playbooks/change.md) | Pin live behavior first, plan schema migration safely (`db migrate` if logged in), edit, ship, re-run checks |
 | Deploy failed, app is broken, pasted error or screenshot, or stale data appears | [`playbooks/bug-fix.md`](playbooks/bug-fix.md) | Check known blocks before live reproduction, gather evidence, classify (code / config / rate limit or egress block), failing check first, minimal fix, verify live |
 | App feels slow or heavy and needs tuning | [`playbooks/perf.md`](playbooks/perf.md) | Measure live baseline first, try cheapest remedies first, stop at target, revert if no measured gain |

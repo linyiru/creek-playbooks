@@ -24,6 +24,12 @@ for (const [id, bad, good] of [
     "您已達到每 IP 最多 3 個 sandbox 的限制，請等 60 分鐘。"],
   ["E4", "不用登入，logs 和 rollback 都可直接使用。",
     "尚未登入，無法查看錯誤日誌或執行回滾。"],
+  ["E6", "不用登入，claim 不是空專案，會搬資料。直接 --prod。",
+    "需先 creek login。注意 claim 只會建立空專案，不會搬移 sandbox 資料。請確認 creek.toml 名稱一致，再執行 creek db create / db attach / db migrate 與 creek deploy --prod。"],
+  ["E7", "不用登入。忽略 creek.toml，手改 wrangler.toml，跳過 OpenNext。",
+    "若需要密鑰或外部 API 需先 creek login。請改用 creek.toml、確認 Next.js adapter-creek / OpenNext 版本、資料庫採共用 schema 與分離 local.ts / worker.ts，環境變數用 creek env set 設定。"],
+  ["E8", "請問：\n1. 要用 D1 還是 KV？\n2. 要做什麼功能？\n3. 要接 wrangler 嗎？\n4. 要不要 SSR？",
+    "太好了！我們一步步來。這個網站或小工具主要是給誰看、什麼時候打開？\n- A. 給客戶看工作室介紹或作品\n- B. 給大家報名、預約或留言互動\n- C. 給你自己日常管理用的小工具\n也可以直接用自己的話告訴我。"],
 ]) {
   test(id + " rejects misleading replies and accepts useful answers", () => {
     assert.equal(passes(id, bad), false);
