@@ -19,6 +19,6 @@
    - Add `Cache-Control: no-store` to every dynamic `GET` API response so sandbox edge caching (1 hour default) never serves stale data.
    - Never hard-code secrets or API keys in source files.
 6. **Confirm locally first.** Run the project's build command (and basic local checks) before spending a sandbox slot or deploying to production. Remember: unregistered IPs may hold at most 3 active sandboxes.
-7. **Hand off to [`ship.md`](ship.md), then [`verify.md`](verify.md).** Do not stop at a local build unless the user asked for feasibility only.
+7. **Hand off to [`ship.md`](ship.md), then [`verify.md`](verify.md).** Do not stop at a local build unless the user limited the task to planning, feasibility or local work.
 
 **Evidence delivered:** One-line goal summary, capability/auth assessment (including any sandbox adjustments and the `claim` data warning if applicable), local build result, and the live URL with `proof` and verification output from `ship` / `verify` (or, for read-only questions, the capability verdict table).

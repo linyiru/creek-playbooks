@@ -14,9 +14,9 @@ Verified against `solcreek/creek` `origin/main` commit `8fc7d389` (`@solcreek/cl
 - Detect auth state with `npx -y creek@latest whoami --json`.
 - Non-TTY agents must **never** run bare `creek deploy` (`packages/cli/src/commands/deploy.ts:278`).
 - Standard deploy sequence:
-  1. `npx -y creek@latest deploy --dry-run --json`
-  2. Unregistered: `npx -y creek@latest deploy --sandbox --yes --json`
-  3. Registered: `npx -y creek@latest deploy --prod --yes --json`
+  1. Use [preflight](../scripts/preflight.mjs) with the intended target and project. It runs `whoami` followed by `deploy --sandbox --dry-run --json` or `deploy --prod --dry-run --json`. Require `wouldDeploy: true` even when the command exits 0 and reports `ok: true` (`packages/cli/src/commands/deploy.ts:622-677`).
+  2. Sandbox preview, including signed-in users: `npx -y creek@latest deploy --sandbox --yes --json`
+  3. Requested production release (requires login): `npx -y creek@latest deploy --prod --yes --json`
 - **First-deploy ToS prompt in PTY environments:** On a fresh machine (`~/.creek/tos-accepted` absent), `creek deploy` prints the Terms of Service / Acceptable Use URLs and asks `Accept? [y/N]` when stdin/stdout is a TTY, even with `--json` (`packages/cli/src/utils/tos.ts`). Passing `--yes` (after making the user aware of the Creek terms when it is their first deploy) avoids hanging inside PTY-backed agent runners.
 - Both `--sandbox` and `--prod` attach a `proof` object (an automatic `GET` of the live URL with HTTP status and `ttfbMs`) and exit `1` if `proof.ok` is false (`deploy.ts:329-410, 2151-2184, 2401-2441`).
 - Sandbox deploys also emit `sameOriginApi`, `sameOriginApiHint`, `ephemeralData: true`, and `ephemeralDataWarning` in JSON output.

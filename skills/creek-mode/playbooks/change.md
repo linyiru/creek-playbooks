@@ -4,7 +4,7 @@
 
 ## Steps
 
-1. **Pin current live behavior before editing.** Run the existing check script (for example `node scripts/check-live.mjs "<URL>"`) against the currently deployed URL. If no check script exists yet, run [`verify.md`](verify.md) first to create the baseline check. Confirm it passes before changing code.
+1. **Pin current live behavior before editing.** Review the existing check script for writes and use the [verification safety rules](verify.md) before running it (for example `node scripts/check-live.mjs "<URL>"`) against the currently deployed URL. If no check script exists yet, run [`verify.md`](verify.md) first to create the baseline check. Confirm it passes before changing code.
 2. **Check scope and auth impact.** Check whether the requested change adds new bindings (D1, R2, KV), changes database schema, adds secrets/env vars, or introduces Worker-side outbound API calls.
    - If the user is unregistered and the change pushes past sandbox limits (max 1 D1 / 1 R2 / 1 KV, no secrets, no outbound Worker fetches), explain the limit and either adjust the design or ask them to run `creek login`.
 3. **Handle database schema changes safely.**

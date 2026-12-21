@@ -11,8 +11,9 @@
    - `--contains` accepts **one** substring per invocation; run it again for additional markers.
    - Do not match the entire HTML document on a sandbox URL — sandboxes inject a banner script.
    - Works without login.
-2. **Exercise a real write-then-read on dynamic apps.** For forms, voting walls, CRUD tools, or uploads, submit a realistic test record against the live endpoint (or UI), then fetch it back immediately and reload to confirm persistence and catch stale caching (sandbox caches GET responses without `no-store` / `private` / `no-cache` for 1 hour). Clean up obvious test rows when safe, or label them clearly as test entries.
-   - If a Worker calls an external API on an unregistered sandbox, do **not** spam retries (5 blocked outbound calls ban the IP for 24 hours).
+2. **Check permission before testing writes.** Treat production and unknown data as read-only unless authorized for scoped test writes. Review existing scripts for side effects before running them. If writes are out of scope, use a read-only smoke test and identify persistence as unverified.
+   - **When authorized, exercise a real write-then-read.** For forms, voting walls, CRUD tools, or uploads, submit a realistic test record against the live endpoint (or UI), then fetch it back immediately and reload to confirm persistence and catch stale caching (sandbox caches GET responses without `no-store` / `private` / `no-cache` for 1 hour). Use a unique synthetic marker and remove only your own test rows when deletion is authorized.
+   - If a Worker calls an external API on an unregistered sandbox, stop without retrying (5 blocked outbound calls ban the IP for 24 hours).
 3. **Save a re-runnable check script.** Turn the user's "what counts as done" criteria into a small standalone script in the repo (for example `scripts/check-live.mjs`, accepting the target URL as an argument). It should assert:
    - Expected HTTP status codes and key response substrings
    - Dynamic `GET` routes return fresh data (and include `Cache-Control: no-store` where appropriate)

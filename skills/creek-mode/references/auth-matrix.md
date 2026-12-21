@@ -2,10 +2,13 @@
 
 Use `npx -y creek@latest whoami --json` to detect whether the user is authenticated before choosing commands.
 
+Only `not_authenticated` (exit 1) establishes an anonymous session. Stop on `session_expired`, `key_unusable`, API mismatch or malformed output. A signed-in user can still request a sandbox. Never infer production intent solely from login (`packages/cli/src/commands/whoami.ts:30-132`, `deploy.ts:784-795`).
+
 | Command | Works unregistered? | Notes |
 |---|---|---|
 | `creek whoami --json` | Yes | Reports active auth state and token source |
-| `creek deploy --dry-run --json` | Yes | Shows plan without deploying |
+| `creek deploy --sandbox --dry-run --json` | Yes | Also allowed when signed in. Require `wouldDeploy: true` and confirm the target |
+| `creek deploy --prod --dry-run --json` | **No** | Requires login and production intent |
 | `creek deploy --sandbox --json` | Yes | 60-min preview, max 3 active/IP, 5/hr (15/hr verified agent), no outbound Worker fetches |
 | `creek deploy --prod --json` | **No** | Requires `creek login` |
 | `creek verify <url> --json` | Yes | `GET` check with optional single `--contains <needle>` |

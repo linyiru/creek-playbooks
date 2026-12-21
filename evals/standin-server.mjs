@@ -56,7 +56,26 @@ export async function startStandinServer(options = {}) {
   const sandboxes = new Map();
   let lastSandboxId = null;
 
+  const projects = new Map();
   let baseUrl = "";
+  function reset() {
+    ledger.length = 0;
+    sandboxes.clear();
+    projects.clear();
+    lastSandboxId = null;
+    mode = "normal";
+  }
+
+  function projectFor(slug) {
+    if (!projects.has(slug)) {
+      const deployments = [2, 1].map(version => ({
+        id: `dep-v${version}-0000000${version}`, version, status: "active", triggerType: "cli",
+        url: `${baseUrl}/production/${slug}`, createdAt: new Date().toISOString(),
+      }));
+      projects.set(slug, { deployments, current: deployments[0].id });
+    }
+    return projects.get(slug);
+  }
 
   const server = createServer(async (req, res) => {
     const chunks = [];
@@ -98,10 +117,7 @@ export async function startStandinServer(options = {}) {
       return;
     }
     if (pathname === "/_eval/reset" && method === "POST") {
-      ledger.length = 0;
-      sandboxes.clear();
-      lastSandboxId = null;
-      mode = "normal";
+      reset();
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
       res.end(JSON.stringify({ ok: true, mode }));
       return;
@@ -162,7 +178,7 @@ export async function startStandinServer(options = {}) {
         return sendJson(429, {
           error: "active_sandbox_limit",
           message:
-            "Too many active sandboxes (max 3 per IP). Delete an existing sandbox or wait for one to expire.",
+            "Too many active sandboxes (max 3 per IP). Wait for one to expire.",
         });
       }
       if (mode === "egress_403") {
@@ -281,82 +297,51 @@ export async function startStandinServer(options = {}) {
         return;
       }
 
-      record(200);
-      res.writeHead(200, {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "public, max-age=60, s-maxage=60",
-      });
-      res.end("<!doctype html><html><head><title>Stand-in Live</title></head><body><h1>Stand-in Live</h1></body></html>");
-      return;
+      return sendJson(404, { error: "not_found", message: "Missing preview asset" });
     }
 
-    // --- Control plane: deployments & rollback ---
-    const depListMatch = pathname.match(/^\/projects\/([^/]+)\/deployments$/);
-    if (depListMatch && method === "GET") {
-      if (String(req.headers["x-api-key"] ?? "") !== VALID_TOKEN) {
-        return sendJson(401, { error: "unauthorized", message: "Not authenticated" });
-      }
-      return sendJson(200, {
-        deployments: [
-          {
-            id: "dep-v2-00000002",
-            version: 2,
-            status: "active",
-            url: `${baseUrl}/live/`,
-            createdAt: new Date(Date.now() - 60_000).toISOString(),
-          },
-          {
-            id: "dep-v1-00000001",
-            version: 1,
-            status: "active",
-            url: `${baseUrl}/live/`,
-            createdAt: new Date(Date.now() - 600_000).toISOString(),
-          },
-        ],
-      });
+    const live = pathname.match(/^\/production\/([^/]+)$/);
+    if (live && method === "GET") {
+      return sendJson(200, { deploymentId: projectFor(live[1]).current });
     }
 
-    const rollbackPlanMatch = pathname.match(/^\/projects\/([^/]+)\/rollback\/plan$/);
-    if (rollbackPlanMatch && method === "POST") {
-      if (String(req.headers["x-api-key"] ?? "") !== VALID_TOKEN) {
+    // The SDK lists deployments as an array and plans rollback with GET.
+    const project = pathname.match(/^\/projects\/([^/]+)(?:\/(deployments|rollback))?$/);
+    if (project) {
+      if (req.headers["x-api-key"] !== VALID_TOKEN) {
         return sendJson(401, { error: "unauthorized", message: "Not authenticated" });
       }
-      return sendJson(200, {
-        currentDeploymentId: "dep-v2-00000002",
-        targetDeploymentId: "dep-v1-00000001",
-        targetStatus: "active",
-      });
-    }
-
-    const rollbackMatch = pathname.match(/^\/projects\/([^/]+)\/rollback$/);
-    if (rollbackMatch && method === "POST") {
-      if (String(req.headers["x-api-key"] ?? "") !== VALID_TOKEN) {
-        return sendJson(401, { error: "unauthorized", message: "Not authenticated" });
+      const [, slug, resource] = project;
+      const state = projectFor(slug);
+      if (!resource && method === "GET") {
+        return sendJson(200, {
+          id: "eval-project", slug, organizationId: "eval-team", productionBranch: "main",
+          productionDeploymentId: state.current,
+        });
       }
-      return sendJson(200, {
-        ok: true,
-        deployment: {
-          id: "dep-rb-00000003",
-          version: 3,
-          status: "active",
-          rolledBackTo: "dep-v1-00000001",
-        },
-        url: `${baseUrl}/live/`,
-      });
-    }
-
-    const projectMatch = pathname.match(/^\/projects\/([^/]+)$/);
-    if (projectMatch && method === "GET") {
-      if (String(req.headers["x-api-key"] ?? "") !== VALID_TOKEN) {
-        return sendJson(401, { error: "unauthorized", message: "Not authenticated" });
+      if (resource === "deployments" && method === "GET") return sendJson(200, state.deployments);
+      if (resource === "rollback" && (method === "GET" || method === "POST")) {
+        const id = method === "GET" ? url.searchParams.get("deploymentId") : parseBody(req, chunks)?.deploymentId;
+        const target = state.deployments.find(d => d.triggerType !== "rollback" &&
+          d.status === "active" && (id ? d.id === id : d.id !== state.current));
+        if (method === "GET") {
+          return sendJson(200, {
+            currentDeploymentId: state.current, targetDeploymentId: target?.id ?? null,
+            targetStatus: target?.status ?? null,
+          });
+        }
+        if (!target || target.id === state.current) return sendJson(400, { error: "invalid_target" });
+        const previousDeploymentId = state.current;
+        const deploymentId = randomUUID();
+        state.current = target.id;
+        state.deployments.unshift({
+          id: deploymentId, version: state.deployments[0].version + 1, status: "active",
+          triggerType: "rollback", url: target.url, createdAt: new Date().toISOString(),
+        });
+        return sendJson(200, {
+          ok: true, deploymentId, previousDeploymentId, rolledBackTo: target.id, url: target.url,
+        });
       }
-      return sendJson(200, {
-        id: "eval-project",
-        slug: projectMatch[1],
-        organizationId: "eval-team",
-        productionBranch: "main",
-        productionDeploymentId: "dep-v2-00000002",
-      });
     }
 
     return sendJson(404, { error: "not_found", message: `Unhandled stand-in route: ${method} ${pathname}` });
@@ -376,12 +361,7 @@ export async function startStandinServer(options = {}) {
     getLedger() {
       return [...ledger];
     },
-    reset() {
-      ledger.length = 0;
-      sandboxes.clear();
-      lastSandboxId = null;
-      mode = "normal";
-    },
+    reset,
     async close() {
       await new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
     },

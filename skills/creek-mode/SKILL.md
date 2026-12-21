@@ -15,6 +15,25 @@ Single entry point for Creek workflows. Identify what the user is trying to acco
 
 Always respond in the same language the user writes in. Keep CLI commands, flags, file paths, environment variable names, error codes, and JSON keys exact and untranslated.
 
+## Decide the scope first
+
+Classify the requested deliverable first. In a Creek workspace, app questions may omit the word Creek. Testing controls on phones, making design mockups, debugging and configuring services are all app tasks, even when phrased as questions.
+
+- **Unrelated** — Skip this skill for requests outside Creek software.
+- **Prompt** — For sample wording or instructions on using these playbooks, use [creek-help](../creek-help/SKILL.md) and stop. A sample request to deploy or roll back is still a request for wording.
+- **Task** — For feasibility, planning or an audit only, read the relevant playbook and report findings. Do not edit files, run a build, deploy or mutate remote state.
+  For an action, choose the route below. Honor explicit limits such as local-only or preview-only throughout all handoffs. Feasibility goes to start. An error code or unexpected app behavior goes to bug-fix. A request to restore production immediately takes priority. Adding a field goes to change, editing stored records goes to operate.
+
+Examples of scope decisions
+
+| Request | Scope |
+|---|---|
+| “Give me wording I can paste into my agent to add a field” | Prompt |
+| “Add a field to my app” | Task |
+| “幫我看手機版的導覽列有沒有被遮住” | Task |
+| “Can I build this without signing up?” | Task, read-only |
+| “Explain how a river forms” | Unrelated |
+
 ## Operating rules
 
 1. **Confirm on the deployed URL.** A clean build or local preview never completes a deployment or fix. Verify against the live URL returned by Creek.
@@ -23,7 +42,7 @@ Always respond in the same language the user writes in. Keep CLI commands, flags
 4. **Protect the unregistered sandbox budget.** Every `creek deploy --sandbox` creates a brand-new sandbox, and the CLI has no delete-sandbox command. One IP may hold at most **3 active sandboxes** for **60 minutes**. Worker-side outbound `fetch()` calls to external hosts are blocked (`403 sandbox_egress_blocked`), and **5 blocked calls ban the originating IP for 24 hours**. Confirm builds and logic locally first, then deploy last.
 5. **Warn before real data enters a sandbox.** Sandboxes expire after 60 minutes, and `creek claim <sandboxId> [--name <slug>]` reserves an **empty project only** — it does not promote the sandbox deployment or copy ephemeral D1 data. Say this clearly before a user relies on sandbox data.
 6. **Follow Creek conventions, not raw Cloudflare habits.** Read [`references/creek-facts.md`](references/creek-facts.md) before running CLI commands, configuring `creek.toml`, or diagnosing platform errors. Never hand-edit `wrangler.toml`, never run `wrangler d1 create`, never maintain separate sandbox vs production code paths, and never duplicate DB schemas across local and prod files.
-7. **Always pass explicit deploy flags.** Non-interactive runs reject bare `creek deploy`. Always run `creek deploy --dry-run --json` first, then explicitly `creek deploy --sandbox --json` (unregistered) or `creek deploy --prod --json` (registered).
+7. **Always pass explicit deploy flags.** Non-interactive runs reject bare `creek deploy`. Follow the [ship preflight](playbooks/ship.md) with the requested target. Stop on ambiguous credentials or a blocked plan. Keep previews on `--sandbox` even when logged in. Production requires login and production intent.
 8. **Mark login-only steps clearly.** When an unregistered user hits a step requiring `creek login`, stop that step, explain why login is needed, and offer the safe alternative when one exists.
 
 ## Intent routing
@@ -37,12 +56,10 @@ Match the user's request to the primary playbook below and follow its steps in o
 | Ready to deploy verified work live | [`playbooks/ship.md`](playbooks/ship.md) | Local check → `whoami` → `deploy --dry-run` → explicit `--sandbox` or `--prod` → inspect `proof` |
 | Wants proof the live site works, mobile check, or pre-share safety check | [`playbooks/verify.md`](playbooks/verify.md) | Run `creek verify`, real write-then-read, save re-runnable check script, 375px check, secret scan |
 | Adding features or updating an existing app without breaking old behavior or data | [`playbooks/change.md`](playbooks/change.md) | Pin live behavior first, plan schema migration safely (`db migrate` if logged in), edit, ship, re-run checks |
-| Deploy failed, app is broken, pasted error or screenshot, or stale data appears | [`playbooks/bug-fix.md`](playbooks/bug-fix.md) | Reproduce on live URL, gather evidence, classify (code / config / rate limit or egress block), failing check first, minimal fix, verify live |
+| Deploy failed, app is broken, pasted error or screenshot, or stale data appears | [`playbooks/bug-fix.md`](playbooks/bug-fix.md) | Check known blocks before live reproduction, gather evidence, classify (code / config / rate limit or egress block), failing check first, minimal fix, verify live |
 | App feels slow or heavy and needs tuning | [`playbooks/perf.md`](playbooks/perf.md) | Measure live baseline first, try cheapest remedies first, stop at target, revert if no measured gain |
 | Production broke right after a deploy and needs immediate recovery | [`playbooks/rollback.md`](playbooks/rollback.md) | Restore previous active prod deployment first (`deployments` → `rollback`), verify recovery, hand broken ID to `bug-fix` |
 | Managing live DB data, API keys/env vars, custom domains, exports, or deleting a project | [`playbooks/operate.md`](playbooks/operate.md) | Account-only operations with confirmation before destructive steps and post-action verification |
-
-Pure "how do I use this?" or "give me example prompts" questions route to [`../creek-help/SKILL.md`](../creek-help/SKILL.md) — answer concisely without modifying files or deploying.
 
 ## References
 

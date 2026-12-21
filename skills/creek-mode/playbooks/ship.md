@@ -5,31 +5,37 @@
 ## Steps
 
 1. **Pass local checks first.** Confirm the build succeeds locally and run any local check script or test suite before deploying. Unregistered users have a hard cap of 3 active sandboxes per IP for 60 minutes (and the CLI cannot delete old sandboxes), so never spend a deploy on an unbuilt or obviously broken project.
-2. **Check login state.** Run:
+2. **Select the intended target.** Use `sandbox` for a temporary preview even if signed in. Use `prod` for a requested production release **(Requires `creek login`)**. Never substitute a different target after an error. If the request is ambiguous, resolve the target before publishing.
+   - Stop before any sandbox deploy that needs secrets, Cron, Queues, Workers AI, custom domains, persistent data or external Worker fetches. Offer a narrower preview or an authenticated release. Five blocked fetches can ban the IP for 24 hours.
+3. **Run the read-only [preflight](../scripts/preflight.mjs)** from the app root. Resolve the script path relative to this skill. Supply the intended project name from the app config and, for a monorepo, the same subdirectory you will deploy.
    ```bash
-   npx -y creek@latest whoami --json
+   node "<skill-dir>/scripts/preflight.mjs" sandbox "<expected-project>"
    ```
-   - Logged in → target is `prod` (`--prod`).
-   - Not logged in → target is `sandbox` (`--sandbox`).
-   - If the app requires secrets, Cron, Queue, Workers AI, custom domains, persistent data, or Worker-side outbound `fetch()` calls to external APIs and the user is **not** logged in, **stop before deploying to sandbox** (outbound Worker fetches trigger `403 sandbox_egress_blocked`, and 5 hits ban the IP for 24 hours). Ask the user to run `creek login` or narrow the app first.
-3. **Preview the deploy plan.** Run:
-   ```bash
-   npx -y creek@latest deploy --dry-run --json
-   ```
-   Verify the detected framework, render mode, project name, and declared bindings (`d1` / `r2` / `kv`). Note that `creek doctor --json` can catch static misconfigurations, but it can report green falsely — never treat it as a substitute for live verification.
+   For production replace `sandbox` with `prod`. Append the subdirectory as a positional argument when needed. The script runs `npx -y creek@latest whoami --json` and a target-specific `deploy --dry-run --json`. Stop on a nonzero exit. Inspect framework, render mode, bindings and findings before continuing.
+
+   | Last result | Next action |
+   |---|---|
+   | `whoami` authenticated or `not_authenticated` for sandbox | Preview that exact target |
+   | Expired, unusable or unrecognized credentials | Stop and report the auth issue |
+   | Plan lacks `ok: true` or `wouldDeploy: true`, has errors, or disagrees on auth, target, project or directory | Stop, fix the cause and repeat preflight |
+   | Plan passes and the user requested a preview of the plan only | Report the plan and stop |
+   | Approved plan matches the request and local checks | Use the returned flags once |
+
+   If no project name is available for a static asset directory, review the explicit sandbox dry-run manually. Verify the directory, target, authentication, `wouldDeploy`, and findings. Do not use this exception for production or to override a failed check.
 4. **Deploy with an explicit flag.** Never run bare `creek deploy` from an agent. Pass `--yes` so PTY-backed runners do not hang on the first-deploy Terms of Service `Accept? [y/N]` prompt (and mention Creek's ToS/AUP URLs on a user's first deploy):
-   - Unregistered:
+   - Sandbox preview:
      ```bash
      npx -y creek@latest deploy --sandbox --yes --json
      ```
-   - Registered **(Requires `creek login`)**:
+   - Production **(Requires `creek login`)**:
      ```bash
      npx -y creek@latest deploy --prod --yes --json
      ```
-   - For a monorepo subproject, add `--path <subdir>`.
+   - Use the same working directory and `--path <subdir>` as the plan. Repeat preflight if the inputs changed.
 5. **Inspect the result and `proof`.**
    - Check `ok === true` and `proof.ok === true` in the JSON output (both `--sandbox` and `--prod` automatically `GET` the live URL and exit `1` if `proof` fails).
    - If deployment fails (including `429 active_sandbox_limit`, `429 rate_limited`, `403 sandbox_egress_blocked`, `403 ip_blocked`, or build/runtime failure), hand off immediately to [`bug-fix.md`](bug-fix.md) with the exact JSON output.
-6. **Note sandbox caveats when unregistered.** State the `sandboxId`, the 60-minute expiration window, and this warning whenever the app stores data: `creek claim <sandboxId> [--name <slug>]` reserves an **empty project only** — it does not promote the sandbox deploy or carry sandbox D1 data over.
+   - Verify each user-required content marker on the returned URL with `creek verify "<URL>" --contains "<marker>" --json`. A failed assertion blocks success even on HTTP 200. Do not redeploy to retry verification.
+6. **Note sandbox caveats for all previews.** State the `sandboxId`, the 60-minute expiration window, and this warning whenever the app stores data: `creek claim <sandboxId> [--name <slug>]` reserves an **empty project only** — it does not promote the sandbox deploy or carry sandbox D1 data over.
 
 **Evidence delivered:** Target mode (`sandbox` 60-min preview or `prod`), live URL (plus `defaultUrl` / `primaryDomain` when present on prod), `sandboxId` or `deploymentId`, and the `proof` summary (HTTP status and `ttfbMs`).

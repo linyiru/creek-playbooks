@@ -1,0 +1,54 @@
+#!/usr/bin/env node
+// Read-only Creek Cloud preflight. Never execute a breadcrumb or a deploy.
+import { spawnSync } from "node:child_process";
+import { realpathSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+function query(args) {
+  const result = spawnSync("npx", ["-y", "creek@latest", ...args, "--json"], {
+    encoding: "utf8", timeout: 60_000, stdio: ["ignore", "pipe", "inherit"],
+  });
+  if (result.error) throw result.error;
+  try {
+    return { status: result.status, data: JSON.parse(result.stdout) };
+  } catch {
+    throw new Error("Missing or malformed Creek JSON");
+  }
+}
+
+export function preflight([target, project, subdir, ...extra], run = query) {
+  if (!["sandbox", "prod"].includes(target) || !project || extra.length || subdir?.startsWith("-")) {
+    throw new Error("Usage: preflight.mjs sandbox|prod <expected-project> [subdir]");
+  }
+  const { status, data: auth } = run(["whoami"]);
+  const signedIn = status === 0 && auth?.ok === true && auth.authenticated === true && !auth.error;
+  const anonymous = status === 1 && auth?.ok === false && auth.authenticated === false &&
+    auth.error === "not_authenticated";
+  if (!signedIn && !anonymous) throw new Error("Check credentials and rerun whoami");
+  if (!signedIn && target === "prod") throw new Error("Production requires creek login");
+
+  const flags = ["--" + target, ...(subdir ? ["--path", subdir] : [])];
+  const { status: exit, data: plan } = run(["deploy", ...flags, "--dry-run"]);
+  if (exit !== 0 || plan?.ok !== true || plan.error || plan.mode !== "dry-run" || plan.supported !== true ||
+      plan.wouldDeploy !== true || !Array.isArray(plan.findings) ||
+      plan.findings.some(f => !["info", "warn"].includes(f?.severity))) {
+    throw new Error("Blocked deploy plan. Inspect dry-run findings before proceeding");
+  }
+  const expected = target === "prod" ? "production" : "sandbox";
+  if (plan.authenticated !== signedIn || plan.target?.type !== expected ||
+      plan.target.implicitProduction !== false || plan.config?.projectName !== project ||
+      !plan.cwd || realpathSync(plan.cwd) !== realpathSync(resolve(subdir ?? "."))) {
+    throw new Error("Unexpected account state, target, project or directory");
+  }
+  return { ok: true, flags, config: plan.config, bindings: plan.bindings, findings: plan.findings };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    console.log(JSON.stringify(preflight(process.argv.slice(2))));
+  } catch (error) {
+    console.error(JSON.stringify({ ok: false, message: error.message }));
+    process.exitCode = 1;
+  }
+}

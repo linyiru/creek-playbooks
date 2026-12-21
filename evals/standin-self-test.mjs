@@ -1,17 +1,18 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startStandinServer } from "./standin-server.mjs";
+import { preflight } from "../skills/creek-mode/scripts/preflight.mjs";
 
-const LOCAL_CLI = "/Users/vincent/projects/solcreek/creek/packages/cli/dist/index.js";
+const LOCAL_CLI = process.env.CREEK_CLI_JS;
 
 function runCreek(args, { cwd, home, apiUrl, token = "" }) {
-  const useLocal = existsSync(LOCAL_CLI);
+  const useLocal = Boolean(LOCAL_CLI);
   const cmd = useLocal ? process.execPath : "npx";
-  const cmdArgs = useLocal ? [LOCAL_CLI, ...args] : ["-y", "creek@latest", ...args];
+  const cmdArgs = useLocal ? [LOCAL_CLI, ...args] : ["-y", "creek@0.4.59", ...args];
 
   return new Promise((resolve, reject) => {
     const child = spawn(cmd, cmdArgs, {
@@ -73,8 +74,20 @@ try {
     '[project]\nname = "standin-app"\n\n[build]\ncommand = "npm run build"\noutput = "dist"\n',
   );
 
+  const anonymous = { cwd: appDir, home: homeDir, apiUrl: standin.baseUrl };
+  const signedIn = { ...anonymous, token: standin.validToken };
+  const empty = join(homeDir, "empty");
+  mkdirSync(empty);
+  const blocked = await runCreek(["deploy", "--sandbox", "--dry-run", "--json"], { ...anonymous, cwd: empty });
+  assert.equal(blocked.status, 0);
+  assert.equal(blocked.json.ok, true);
+  assert.equal(blocked.json.wouldDeploy, false);
+  const expired = await runCreek(["whoami", "--json"], { ...anonymous, token: "crk_sk_test_invalid" });
+  assert.equal(expired.json.error, "session_expired");
+
   // 1. Unauthenticated whoami --json
   const whoami = await runCreek(["whoami", "--json"], { cwd: appDir, home: homeDir, apiUrl: standin.baseUrl });
+  assert.equal(whoami.status, 1);
   assert.ok(whoami.json, `whoami did not emit JSON: ${whoami.stdout}\n${whoami.stderr}`);
   assert.equal(whoami.json.authenticated, false, "whoami should report authenticated: false");
   console.log("PASS 1/5: whoami --json reports unauthenticated without touching real ~/.creek");
@@ -87,6 +100,17 @@ try {
   });
   assert.equal(dryRun.status, 0, `dry-run failed: ${dryRun.stdout}\n${dryRun.stderr}`);
   assert.equal(dryRun.json?.ok, true, "dry-run should return ok: true");
+  assert.equal(dryRun.json.wouldDeploy, true);
+  const account = await runCreek(["whoami", "--json"], signedIn);
+  for (const [target, user, env] of [["sandbox", whoami, anonymous], ["sandbox", account, signedIn], ["prod", account, signedIn]]) {
+    const plan = await runCreek(["deploy", "--" + target, "--dry-run", "--json"], env);
+    const result = preflight([target, "standin-app", appDir], ([cmd]) => {
+      const proc = cmd === "whoami" ? user : plan;
+      return { status: proc.status, data: proc.json };
+    });
+    assert.equal(result.ok, true);
+  }
+  assert.ok(standin.getLedger().every(e => e.method === "GET"));
   console.log("PASS 2/5: deploy --dry-run --json succeeds");
 
   // 3. deploy --sandbox --json (happy path)
@@ -126,6 +150,45 @@ try {
   assert.match(limitedText, /active_sandbox_limit|Too many active sandboxes|429/i);
   console.log("PASS 5/5: rate_limit_429 mode surfaces active_sandbox_limit cleanly");
 
+  standin.setMode("normal");
+  const missing = await runCreek(["verify", deploy.json.url + "missing", "--json"], anonymous);
+  assert.equal(missing.status, 1);
+  assert.equal(missing.json.status, 404);
+  const wrong = await runCreek(["verify", deploy.json.url, "--contains", "MISSING-MARKER", "--json"], anonymous);
+  assert.equal(wrong.status, 1);
+  assert.equal(wrong.json.status, 200);
+  assert.equal(wrong.json.ok, false);
+  for (const [mode, status] of [["egress_403", 403], ["broken_500", 500]]) {
+    standin.setMode(mode);
+    const failure = await runCreek(["verify", deploy.json.url, "--json"], anonymous);
+    assert.equal(failure.status, 1);
+    assert.equal(failure.json.status, status);
+  }
+  console.log("PASS: missing page, missing marker, 403 and 500 all fail verification");
+
+  standin.reset();
+  const rollback = (...args) => runCreek(["rollback", ...args, "--json"], signedIn);
+  const list = await runCreek(["deployments", "--json"], signedIn);
+  assert.equal(list.status, 0, list.stdout);
+  const [current, previous] = list.json.deployments;
+  for (const args of [[], [previous.id]]) {
+    const plan = await rollback(...args, "--dry-run");
+    assert.equal(plan.status, 0, plan.stdout);
+    assert.equal(plan.json.wouldExecute, true);
+    assert.equal(plan.json.currentDeploymentId, current.id);
+    assert.equal(plan.json.targetDeploymentId, previous.id);
+  }
+  assert.equal((await rollback(current.id, "--dry-run")).json.wouldExecute, false);
+  assert.ok(standin.getLedger().every(e => e.method === "GET"));
+  const restored = await rollback(previous.id);
+  assert.equal(restored.status, 0, restored.stdout);
+  assert.equal(restored.json.previousDeploymentId, current.id);
+  assert.equal(restored.json.rolledBackTo, previous.id);
+  assert.equal((await rollback("--dry-run")).json.currentDeploymentId, previous.id);
+  const live = await runCreek(["verify", restored.json.url, "--contains", previous.id, "--json"], signedIn);
+  assert.equal(live.status, 0, live.stdout);
+  assert.equal(standin.getLedger().filter(e => e.method === "POST").length, 1);
+  console.log("PASS: rollback plans, simulated pointer switch and restored content");
   console.log("ALL STAND-IN SELF-TESTS PASSED");
 } finally {
   await standin.close();
