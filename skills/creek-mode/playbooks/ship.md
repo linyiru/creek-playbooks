@@ -17,14 +17,14 @@
    npx -y creek@latest deploy --dry-run --json
    ```
    Verify the detected framework, render mode, project name, and declared bindings (`d1` / `r2` / `kv`). Note that `creek doctor --json` can catch static misconfigurations, but it can report green falsely — never treat it as a substitute for live verification.
-4. **Deploy with an explicit flag.** Never run bare `creek deploy` from an agent:
+4. **Deploy with an explicit flag.** Never run bare `creek deploy` from an agent. Pass `--yes` so PTY-backed runners do not hang on the first-deploy Terms of Service `Accept? [y/N]` prompt (and mention Creek's ToS/AUP URLs on a user's first deploy):
    - Unregistered:
      ```bash
-     npx -y creek@latest deploy --sandbox --json
+     npx -y creek@latest deploy --sandbox --yes --json
      ```
    - Registered **(Requires `creek login`)**:
      ```bash
-     npx -y creek@latest deploy --prod --json
+     npx -y creek@latest deploy --prod --yes --json
      ```
    - For a monorepo subproject, add `--path <subdir>`.
 5. **Inspect the result and `proof`.**

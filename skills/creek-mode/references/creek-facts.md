@@ -15,9 +15,11 @@ Verified against `solcreek/creek` `origin/main` commit `8fc7d389` (`@solcreek/cl
 - Non-TTY agents must **never** run bare `creek deploy` (`packages/cli/src/commands/deploy.ts:278`).
 - Standard deploy sequence:
   1. `npx -y creek@latest deploy --dry-run --json`
-  2. Unregistered: `npx -y creek@latest deploy --sandbox --json`
-  3. Registered: `npx -y creek@latest deploy --prod --json`
+  2. Unregistered: `npx -y creek@latest deploy --sandbox --yes --json`
+  3. Registered: `npx -y creek@latest deploy --prod --yes --json`
+- **First-deploy ToS prompt in PTY environments:** On a fresh machine (`~/.creek/tos-accepted` absent), `creek deploy` prints the Terms of Service / Acceptable Use URLs and asks `Accept? [y/N]` when stdin/stdout is a TTY, even with `--json` (`packages/cli/src/utils/tos.ts`). Passing `--yes` (after making the user aware of the Creek terms when it is their first deploy) avoids hanging inside PTY-backed agent runners.
 - Both `--sandbox` and `--prod` attach a `proof` object (an automatic `GET` of the live URL with HTTP status and `ttfbMs`) and exit `1` if `proof.ok` is false (`deploy.ts:329-410, 2151-2184, 2401-2441`).
+- Sandbox deploys also emit `sameOriginApi`, `sameOriginApiHint`, `ephemeralData: true`, and `ephemeralDataWarning` in JSON output.
 - Production URL JSON also includes `defaultUrl`, `primaryDomain`, and `customDomains` when configured (`@solcreek/cli@0.4.58`).
 - Monorepo subprojects can deploy from repo root via `creek deploy --path <subdir>`.
 
