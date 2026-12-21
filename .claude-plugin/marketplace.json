@@ -1,0 +1,14 @@
+{
+  "name": "creek-playbooks",
+  "owner": {
+    "name": "Vincent Li",
+    "url": "https://github.com/lipowen"
+  },
+  "plugins": [
+    {
+      "name": "creek-playbooks",
+      "source": "./",
+      "description": "Self-contained, intent-routed playbooks for building, deploying, verifying, fixing, tuning, and operating apps on Creek for both registered and unregistered users."
+    }
+  ]
+}

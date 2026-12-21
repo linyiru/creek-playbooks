@@ -22,6 +22,7 @@ const JSON_FILES = [
   ".agents/skills.json",
   ".cursor-plugin/plugin.json",
   ".claude-plugin/plugin.json",
+  ".claude-plugin/marketplace.json",
 ];
 
 const BANNED_TERMS = [

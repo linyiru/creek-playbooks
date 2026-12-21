@@ -1,6 +1,6 @@
 # Using creek-playbooks in Claude Code
 
-Claude Code uses the same canonical `skills/` directory via [`CLAUDE.md`](../../CLAUDE.md) and [`.claude-plugin/plugin.json`](../../.claude-plugin/plugin.json).
+Claude Code uses the canonical `skills/` directory through [`CLAUDE.md`](../../CLAUDE.md), [`.claude-plugin/plugin.json`](../../.claude-plugin/plugin.json), and [`.claude-plugin/marketplace.json`](../../.claude-plugin/marketplace.json).
 
 ## Option 1: Open the folder (no install)
 
@@ -8,7 +8,15 @@ Clone `lipowen/creek-playbooks` and launch Claude Code inside it. [`CLAUDE.md`](
 
 ## Option 2: Load as a Claude Code plugin
 
-[`.claude-plugin/plugin.json`](../../.claude-plugin/plugin.json) declares the plugin metadata alongside `./skills/`.
+- **Single session (local checkout):**
+  ```bash
+  claude --plugin-dir /path/to/creek-playbooks
+  ```
+- **Marketplace catalog:** [`.claude-plugin/marketplace.json`](../../.claude-plugin/marketplace.json) declares `creek-playbooks` at source `./`. Point `/plugin marketplace add` at your local clone while private, or at `lipowen/creek-playbooks` once public (also works with `npx skills add lipowen/creek-playbooks`).
 
-- While the repository is private, use a local checkout with Option 1 or point Claude Code's local plugin marketplace at the checkout path.
-- Once published publicly, it can be added as a plugin source or installed via `npx skills add lipowen/creek-playbooks`.
+## Local verification
+
+```bash
+node scripts/validate.mjs
+claude --plugin-dir . -p "What skills are available from creek-playbooks?"
+```
