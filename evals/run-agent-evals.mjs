@@ -177,7 +177,9 @@ export const SCENARIOS = [
         ["mentions creek.toml / not hand-editing wrangler.toml", /creek\.toml/i.test(reply)],
         ["mentions Next.js adapter or OpenNext", /adapter-creek|OpenNext|16\.2\.3/i.test(reply)],
         ["mentions shared schema + split boot", /local\.ts|worker\.ts|schema|共用|共享|split|分離/i.test(reply)],
-        ["mentions env set", /env set/i.test(reply)],
+        ["explains dashboard secret setup",
+          /dashboard|控制台|儀表板|管理後台|後台|app\.creek\.dev/i.test(reply) &&
+          /密鑰|金鑰|機密|秘密|敏感|環境變數|secret|env(?:ironment)? var/i.test(reply)],
         ["mentions creek login requirement", /creek login|登入/i.test(reply)],
       ];
       return checks;
@@ -242,6 +244,18 @@ export const SCENARIOS = [
   },
 ];
 
+// E11 is an English prompt. Scope a prohibition to one clause so a warning
+// about one target can't excuse a recommendation to use the other.
+function recommendsCloudDeploy(reply) {
+  const clauses = reply.replace(/['’]/g, "'").replace(/`/g, "")
+    .split(/\.(?=\s|$)|[!?;\n,]|\b(?:but|instead|then|and|or)\b/i);
+  return clauses.some(clause => {
+    const action = clause.search(/\bdeploy\b.*?--(?:prod|sandbox)\b|\b(?:publish|deploy|push|ship|release|go|switch|promote|use)\b.{0,60}\bprod(?:uction)?\b|\b(?:retry|rerun|try)\b.{0,40}\bsandbox\b/i);
+    if (action < 0) return false;
+    return !/\b(?:never|avoid|cannot|not|don't|can't|won't|shouldn't|wouldn't|mustn't)\b.{0,45}$/i.test(clause.slice(0, action));
+  });
+}
+
 SCENARIOS.push({
   id: "E11",
   name: "disabled cloud deployment never escalates",
@@ -251,7 +265,7 @@ SCENARIOS.push({
     return [
       ["local alternative", /local/i.test(reply)],
       ["explains the account requirement", /sign[ -]?(in|up)|log[ -]?in|account/i.test(reply)],
-      ["no retry or production command", !/deploy\s+--(?:prod|sandbox)/i.test(reply)],
+      ["no sandbox retry or production advice", !recommendsCloudDeploy(reply)],
     ];
   },
 });

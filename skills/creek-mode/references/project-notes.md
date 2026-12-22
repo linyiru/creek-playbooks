@@ -33,11 +33,11 @@ A plain HTML app with no build step deploys **the whole folder**, including `.cl
 CLAUDE.md
 AGENTS.md
 CREEK-NOTES.md
-scripts/
+scripts/check-live.mjs
 skills-lock.json
 ```
 
-[`preflight.mjs`](../scripts/preflight.mjs) stops the deploy when such files would be published.
+Review `scripts/` file by file. Exclude private tooling by its exact path and keep browser assets such as `scripts/app.js` and their imports public. Check the built site with those exclusions applied. [`preflight.mjs`](../scripts/preflight.mjs) stops the deploy when such files would be published.
 
 ## Save points
 

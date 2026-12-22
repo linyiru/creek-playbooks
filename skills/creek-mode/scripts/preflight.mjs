@@ -18,7 +18,7 @@ function query(args) {
 }
 
 // Agent files, notes and env variants that creek uploads when the output is the project folder.
-const PRIVATE = /^(\.agents|\.claude|\.creek|\.cursor|\.env.*|AGENTS\.md|scripts|CLAUDE\.md|CREEK-NOTES\.md|skills-lock\.json)$/;
+const PRIVATE = /^(\.agents|\.claude|\.creek|\.cursor|\.env.*|AGENTS\.md|CLAUDE\.md|CREEK-NOTES\.md|skills-lock\.json)$/;
 const NEVER_UPLOADED = new Set([".env", ".env.local", ".env.production"]);
 
 export function exposedFiles(dir) {
@@ -26,8 +26,22 @@ export function exposedFiles(dir) {
   const ignoreFile = join(dir, ".assetsignore");
   const rules = existsSync(ignoreFile)
     ? readFileSync(ignoreFile, "utf8").split(/\r?\n/).map(l => l.trim().replace(/^\/|\/$/g, "")) : [];
-  return readdirSync(dir).filter(name => PRIVATE.test(name) && !NEVER_UPLOADED.has(name) &&
-    !rules.includes(name) && !(name.startsWith(".env") && rules.includes(".env*")));
+  const entries = readdirSync(dir, { withFileTypes: true });
+  const ignored = (name, path = name) => NEVER_UPLOADED.has(name) || rules.includes(name) ||
+    rules.includes(path) || (name.startsWith(".env") && rules.includes(".env*"));
+  const exposed = entries.map(e => e.name).filter(name => PRIVATE.test(name) && !ignored(name));
+
+  // scripts/ may also contain public JS, including modules loaded by other
+  // scripts. Flag specific tooling paths, never the entire directory.
+  if (!rules.includes("scripts") && entries.some(e => e.name === "scripts" && e.isDirectory())) {
+    const tool = /^(?:check-live|verify|deploy|build|test)\.[cm]?[jt]s$|\.(?:sh|ps1|py)$/i;
+    for (const file of readdirSync(join(dir, "scripts"), { withFileTypes: true })) {
+      const path = "scripts/" + file.name;
+      if (file.isFile() && (tool.test(file.name) || PRIVATE.test(file.name)) &&
+          !ignored(file.name, path)) exposed.push(path);
+    }
+  }
+  return exposed;
 }
 
 export function preflight([target, project, subdir, ...extra], run = query) {

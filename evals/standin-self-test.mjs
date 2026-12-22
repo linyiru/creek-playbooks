@@ -10,22 +10,19 @@ import { preflight } from "../skills/creek-mode/scripts/preflight.mjs";
 
 const LOCAL_CLI = process.env.CREEK_CLI_JS;
 
-function runCreek(args, { cwd, home, apiUrl, token = "" }) {
+function runCreek(args, { cwd, home, apiUrl, token }) {
   const useLocal = Boolean(LOCAL_CLI);
   const cmd = useLocal ? process.execPath : "npx";
   const cmdArgs = useLocal ? [LOCAL_CLI, ...args] : ["-y", "creek@0.4.59", ...args];
 
+  const env = { ...process.env, HOME: home, USERPROFILE: home, NO_COLOR: "1",
+    CREEK_API_URL: apiUrl, CREEK_SANDBOX_API_URL: apiUrl };
+  if (token === undefined) delete env.CREEK_TOKEN;
+  else env.CREEK_TOKEN = token;
   return new Promise((resolve, reject) => {
     const child = spawn(cmd, cmdArgs, {
       cwd,
-      env: {
-        ...process.env,
-        HOME: home,
-        CREEK_TOKEN: token,
-        CREEK_API_URL: apiUrl,
-        CREEK_SANDBOX_API_URL: apiUrl,
-        NO_COLOR: "1",
-      },
+      env,
       stdio: ["ignore", "pipe", "pipe"],
     });
 
@@ -104,12 +101,20 @@ try {
   assert.equal(dryRun.json.wouldDeploy, true);
   const account = await runCreek(["whoami", "--json"], signedIn);
   // No planning or network mutation for a signed-out release.
-  const calls = [];
-  assert.throws(() => preflight(["prod", "standin-app", appDir], args => {
-    calls.push(args);
-    return { status: whoami.status, data: whoami.json };
-  }), /credentials|login/);
-  assert.deepEqual(calls, [["whoami"]]);
+  const override = await runCreek(["whoami", "--json"], { ...anonymous, token: "" });
+  assert.equal(whoami.json.tokenSource, null);
+  assert.equal(override.json.tokenSource, "env:CREEK_TOKEN");
+  for (const [response, message] of [
+    [whoami, /Publishing requires creek login/],
+    [override, /Check credentials, CREEK_TOKEN/],
+  ]) {
+    const calls = [];
+    assert.throws(() => preflight(["prod", "standin-app", appDir], args => {
+      calls.push(args);
+      return { status: response.status, data: response.json };
+    }), message);
+    assert.deepEqual(calls, [["whoami"]]);
+  }
   assert.throws(() => preflight(["sandbox", "standin-app"], () => assert.fail("no sandbox planning")), /Usage/);
   const plan = await runCreek(["deploy", "--prod", "--dry-run", "--json"], signedIn);
   const result = preflight(["prod", "standin-app", appDir], ([cmd]) => {

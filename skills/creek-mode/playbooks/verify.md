@@ -13,7 +13,7 @@
 
 Treat production, PR previews and unknown data as read-only unless scoped writes are explicitly authorized. Inspect existing scripts for side effects. With permission, write a unique synthetic record, read it immediately and reload to confirm persistence and freshness. Remove only your own records when authorized. Otherwise report persistence as unverified.
 
-Review the app's built assets, HTML, config and public responses for exposed credentials or personal details. Check intended permissions for admin and export routes using the project's tests. Confirm parameterized SQL, required fields, input length limits and appropriate cache headers. Never include personal records or credentials in reports.
+Review the app's built assets, HTML, config and public responses for exposed credentials or personal details. Check intended permissions for admin and export routes using the project's tests. For a release, report live access control as **unverified** unless the project's approved read-only checks on the deployed URL confirm the expected signed-out behavior. Record the observed status or sign-in redirect, without collecting private data. Local or mocked tests alone cannot confirm live permissions. Confirm parameterized SQL, required fields, input length limits and appropriate cache headers. Never include personal records or credentials in reports.
 
 If required browser access, data permissions or a live URL is missing, state exactly what remains unverified. Never replace a failed check with a weaker one.
 

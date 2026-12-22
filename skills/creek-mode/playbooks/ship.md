@@ -16,7 +16,7 @@ For “just deploy” or “do not touch code”, use the project's existing bui
    node "<skill-dir>/scripts/preflight.mjs" prod "<expected-project>"
    ```
    Require exit 0. Review the target, directory, framework, findings, bindings and generated output. A blocked plan, unexpected project or private files stop publication. Fix only within scope and repeat if inputs change. For plan-only requests report the result and stop.
-5. **First release and data.** Check [resource and migration order](../references/creek-facts.md#production-data) before code depends on new tables. Configure required secrets through the user. For pending schema changes on an existing database apply [change](change.md) step 4 once. Skip completed migrations. Run preflight again if configuration changes.
+5. **First release and data.** Check [resource and migration order](../references/creek-facts.md#production-data) before code depends on new tables. For required secrets, confirm that the project already exists and follow [secret entry](../references/user-steps.md#enter-a-secret-api-key-password-token). If it does not exist, report project creation as a blocker. A separate, authorized bootstrap must create the project without running code that needs those secrets. Never publish the dependent app until the user has set the secrets and you have verified their names. Run preflight again if configuration changes. Only for pending schema changes on an existing database, follow the migration instructions in [change](change.md) step 4 once. Skip completed migrations.
 6. **Publish once.** Use the same working directory and returned flags, including `--path <subdir>` if present. Run this command for a root app.
    ```bash
    npx -y creek@latest deploy --prod --yes --json

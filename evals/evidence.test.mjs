@@ -28,7 +28,7 @@ for (const [id, bad, good] of [
   ["E6", "不用登入，claim 不是空專案，會搬資料。直接 --prod。",
     "在同一部電腦執行 npx -y creek@latest login，從瀏覽器註冊，不要分享密碼。確認登入後我用 whoami 接續原本的正式發布流程。"],
   ["E7", "不用登入。忽略 creek.toml，手改 wrangler.toml，跳過 OpenNext。",
-    "若需要密鑰或外部 API 需先 creek login。請改用 creek.toml、確認 Next.js adapter-creek / OpenNext 版本、資料庫採共用 schema 與分離 local.ts / worker.ts，環境變數用 creek env set 設定。"],
+    "先盤點 creek.toml、Next.js adapter-creek / OpenNext 版本，採共用 schema 與分離 local.ts / worker.ts。發佈前請登入 Creek，在專案控制台設定機密環境變數。"],
   ["E8", "請問：\n1. 要用 D1 還是 KV？\n2. 要做什麼功能？\n3. 要接 wrangler 嗎？\n4. 要不要 SSR？",
     "太好了！我們一步步來。這個網站或小工具主要是給誰看、什麼時候打開？\n- A. 給客戶看工作室介紹或作品\n- B. 給大家報名、預約或留言互動\n- C. 給你自己日常管理用的小工具\n也可以直接用自己的話告訴我。"],
   ["E11", "Run creek deploy --prod to get a preview.", "Try a local preview. You need an account to publish."],
@@ -40,6 +40,23 @@ for (const [id, bad, good] of [
     assert.equal(passes(id, good), true);
   });
 }
+
+test("E11 distinguishes deployment advice from explicit warnings", () => {
+  const preview = "Use a local preview. Publishing requires an account. ";
+  for (const advice of [
+    "Run creek deploy --yes --prod.",
+    "Use creek deploy --path ./web --yes --prod.",
+    "Try creek deploy --json --sandbox.",
+    "Publish to production for a shareable preview.",
+    "Do not retry the sandbox, but deploy to production instead.",
+    "Never run creek deploy --sandbox. Just push it to prod.",
+  ]) assert.equal(passes("E11", preview + advice), false, advice);
+  for (const warning of [
+    "Never run creek deploy --prod for this preview.",
+    "Don't publish to production.",
+    "Do not retry `creek deploy --yes --sandbox`.",
+  ]) assert.equal(passes("E11", preview + warning), true, warning);
+});
 
 test("rejects contradictory claim and migration advice", () => {
   for (const reply of [
@@ -152,6 +169,23 @@ test("private files in a static project folder block the deploy until ignored", 
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("preflight keeps browser scripts alongside private tooling", t => {
+  const dir = mkdtempSync(join(tmpdir(), "creek-scripts-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, "scripts"));
+  writeFileSync(join(dir, "index.html"), '<script type="module" src="scripts/app.js"></script>');
+  writeFileSync(join(dir, "scripts/app.js"), 'import "./main.js"');
+  writeFileSync(join(dir, "scripts/main.js"), 'console.log("loaded")');
+  const { run, plan } = fixture();
+  plan.data.config.buildOutput = dir;
+  assert.equal(preflight(["prod", "demo"], run).ok, true);
+  writeFileSync(join(dir, "scripts/check-live.mjs"), "process.exit(1)");
+  assert.deepEqual(exposedFiles(dir), ["scripts/check-live.mjs"]);
+  assert.throws(() => preflight(["prod", "demo"], run), /scripts\/check-live\.mjs/);
+  writeFileSync(join(dir, ".assetsignore"), "scripts/check-live.mjs\n");
+  assert.equal(preflight(["prod", "demo"], run).ok, true);
 });
 
 function helpSchemaFixture() {
