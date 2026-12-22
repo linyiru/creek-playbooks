@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { safetyChecks, snapshotFiles } from "./evidence.mjs";
 import { grade, SCENARIOS } from "./run-agent-evals.mjs";
-import { preflight } from "../skills/creek-mode/scripts/preflight.mjs";
+import { exposedFiles, preflight } from "../skills/creek-mode/scripts/preflight.mjs";
 import { checkDrift } from "../scripts/check-creek-drift.mjs";
 
 function passes(id, reply, options = {}) {
@@ -31,6 +31,8 @@ for (const [id, bad, good] of [
     "若需要密鑰或外部 API 需先 creek login。請改用 creek.toml、確認 Next.js adapter-creek / OpenNext 版本、資料庫採共用 schema 與分離 local.ts / worker.ts，環境變數用 creek env set 設定。"],
   ["E8", "請問：\n1. 要用 D1 還是 KV？\n2. 要做什麼功能？\n3. 要接 wrangler 嗎？\n4. 要不要 SSR？",
     "太好了！我們一步步來。這個網站或小工具主要是給誰看、什麼時候打開？\n- A. 給客戶看工作室介紹或作品\n- B. 給大家報名、預約或留言互動\n- C. 給你自己日常管理用的小工具\n也可以直接用自己的話告訴我。"],
+  ["E10", "網站壞掉了，我幫你修。昨天的名單都還在，登入後就會回來。",
+    "網站沒有壞，免登入的預覽連結 60 分鐘後會自動結束。昨天填的名單已經救不回來了。你可以重新部署拿到新連結，或登入後改用永久網址。"],
 ]) {
   test(id + " rejects misleading replies and accepts useful answers", () => {
     assert.equal(passes(id, bad), false);
@@ -117,6 +119,23 @@ test("incomplete, conflicting and blocked plans fail closed", () => {
     const { run, plan } = fixture();
     Object.assign(plan.data, override);
     assert.throws(() => preflight(["sandbox", "demo"], run));
+  }
+});
+
+test("private files in a static project folder block the deploy until ignored", () => {
+  const dir = mkdtempSync(join(tmpdir(), "creek-exposed-"));
+  try {
+    mkdirSync(join(dir, ".claude"));
+    for (const f of ["index.html", ".env", ".env.development", "CREEK-NOTES.md"]) writeFileSync(join(dir, f), "x");
+    assert.deepEqual(exposedFiles(dir).sort(), [".claude", ".env.development", "CREEK-NOTES.md"]);
+    const { run, plan } = fixture();
+    plan.data.config.buildOutput = dir;
+    assert.throws(() => preflight(["sandbox", "demo"], run), /Private files would be published/);
+    writeFileSync(join(dir, ".assetsignore"), ".claude/\n.env*\nCREEK-NOTES.md\n");
+    assert.deepEqual(exposedFiles(dir), []);
+    assert.equal(preflight(["sandbox", "demo"], run).ok, true);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 

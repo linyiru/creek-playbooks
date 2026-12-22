@@ -35,6 +35,12 @@ Copy any prompt below, swap in your details, and send it to your agent. You do n
 - **Monorepo subproject deploy (`--path`):**
   > Deploy just the `apps/web` subproject from this monorepo root using `--path apps/web`. Run preflight against `apps/web` first and verify the live URL after deploying.
 
+## Come back to an app (`resume`)
+
+- > The Creek site you made for me yesterday no longer opens. Tell me what happened and get it back online.
+- > I want to continue with my sign-up app. Show me where we left off and give me the link.
+- > I am moving to another computer. Tell me what to copy so I can keep working on this app.
+
 ## Compare directions first (`prototype`)
 
 - > I am unsure whether my book club page should feel like a magazine editorial grid or a simple card list. Make 3 throwaway layout variants behind a switcher locally so I can pick one before we build the real app.
@@ -56,6 +62,9 @@ Copy any prompt below, swap in your details, and send it to your agent. You do n
 
 - > Add a CSV export button and a "notes" column to my existing RSVP app without breaking current behavior or losing existing production data. Pin the current live check first, run any needed migration safely, redeploy, and rerun checks.
 
+- > Make the text bigger and the button green. Keep everything else the same.
+- > I do not like that last change. Put it back the way it was before.
+
 ## Debug & fix (`bug-fix`)
 
 - > My deploy failed with this error: [paste error]. Classify whether it is a code error, config error, or rate/egress limit, reproduce what you can, fix only what evidence supports, and verify on the deployed URL.
@@ -71,7 +80,7 @@ Copy any prompt below, swap in your details, and send it to your agent. You do n
 
 ## Operate a live project (`operate`)
 
-- > Add `RESEND_API_KEY` as a production env var (I will provide the value), never commit it, confirm which deploy picks it up, and verify it appears in `creek env ls`.
+- > Add `RESEND_API_KEY` as a production env var (tell me where to enter the value myself so it never appears in this chat), never commit it, confirm which deploy picks it up, and verify it appears in `creek env ls`.
 - > Query my production database to count duplicate sign-ups and export the full list to a local CSV file. Show me the count before changing any rows.
 - > Attach the custom domain `app.example.com` to this project, show me the DNS records to add, and verify once it activates.
 - > Delete the unused test project `old-demo` after confirming the slug with me, and tell me which team-owned databases or buckets remain.

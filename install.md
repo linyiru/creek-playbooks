@@ -51,6 +51,7 @@ Follow the matching guide if you prefer native plugin installation:
 
 - Cursor: [`docs/adapters/cursor.md`](docs/adapters/cursor.md)
 - Claude Code: [`docs/adapters/claude-code.md`](docs/adapters/claude-code.md)
+- Claude desktop app (Code tab): [`docs/adapters/claude-code-desktop.md`](docs/adapters/claude-code-desktop.md)
 - Antigravity: [`docs/adapters/antigravity.md`](docs/adapters/antigravity.md)
 - Other agents: [`docs/adapters/other-agents.md`](docs/adapters/other-agents.md)
 

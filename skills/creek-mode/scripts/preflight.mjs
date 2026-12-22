@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Read-only Creek Cloud preflight. Never execute a breadcrumb or a deploy.
 import { spawnSync } from "node:child_process";
-import { realpathSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 function query(args) {
@@ -15,6 +15,19 @@ function query(args) {
   } catch {
     throw new Error("Missing or malformed Creek JSON");
   }
+}
+
+// Agent files, notes and env variants that creek uploads when the output is the project folder.
+const PRIVATE = /^(\.agents|\.claude|\.creek|\.cursor|\.env.*|CLAUDE\.md|CREEK-NOTES\.md|skills-lock\.json)$/;
+const NEVER_UPLOADED = new Set([".env", ".env.local", ".env.production"]);
+
+export function exposedFiles(dir) {
+  if (!existsSync(dir)) return [];
+  const ignoreFile = join(dir, ".assetsignore");
+  const rules = existsSync(ignoreFile)
+    ? readFileSync(ignoreFile, "utf8").split(/\r?\n/).map(l => l.trim().replace(/^\/|\/$/g, "")) : [];
+  return readdirSync(dir).filter(name => PRIVATE.test(name) && !NEVER_UPLOADED.has(name) &&
+    !rules.includes(name) && !(name.startsWith(".env") && rules.includes(".env*")));
 }
 
 export function preflight([target, project, subdir, ...extra], run = query) {
@@ -40,6 +53,11 @@ export function preflight([target, project, subdir, ...extra], run = query) {
       plan.target.implicitProduction !== false || plan.config?.projectName !== project ||
       !plan.cwd || realpathSync(plan.cwd) !== realpathSync(resolve(subdir ?? "."))) {
     throw new Error("Unexpected account state, target, project or directory");
+  }
+  const output = plan.config.buildOutput;
+  const exposed = typeof output === "string" ? exposedFiles(resolve(plan.cwd, output)) : [];
+  if (exposed.length) {
+    throw new Error("Private files would be published: " + exposed.join(", ") + ". List them in .assetsignore");
   }
   return { ok: true, flags, config: plan.config, bindings: plan.bindings, findings: plan.findings };
 }

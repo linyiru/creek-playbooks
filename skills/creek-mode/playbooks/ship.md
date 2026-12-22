@@ -11,7 +11,7 @@
    ```bash
    node "<skill-dir>/scripts/preflight.mjs" sandbox "<expected-project>"
    ```
-   For production replace `sandbox` with `prod`. Append the subdirectory as a positional argument when needed. The script runs `npx -y creek@latest whoami --json` and a target-specific `deploy --dry-run --json`. Stop on a nonzero exit. Inspect framework, render mode, bindings and findings before continuing.
+   For production replace `sandbox` with `prod`. Append the subdirectory as a positional argument when needed. The script runs `npx -y creek@latest whoami --json` and a target-specific `deploy --dry-run --json`. Stop on a nonzero exit. If it lists private files that would be published, add them to `.assetsignore` ([list](../references/project-notes.md)) and rerun it. Inspect framework, render mode, bindings and findings before continuing.
 
    | Last result | Next action |
    |---|---|
@@ -37,5 +37,6 @@
    - If deployment fails (including `429 active_sandbox_limit`, `429 rate_limited`, `403 sandbox_egress_blocked`, `403 ip_blocked`, or build/runtime failure), hand off immediately to [`bug-fix.md`](bug-fix.md) with the exact JSON output.
    - Verify each user-required content marker on the returned URL with `creek verify "<URL>" --contains "<marker>" --json`. A failed assertion blocks success even on HTTP 200. Do not redeploy to retry verification.
 6. **Note sandbox caveats for all previews.** State the `sandboxId`, the 60-minute expiration window, and this warning whenever the app stores data: `creek claim <sandboxId> [--name <slug>]` reserves an **empty project only** — it does not promote the sandbox deploy or carry sandbox D1 data over.
+7. **Record the result.** Update `CREEK-NOTES.md` with the link, its end time, and the `sandboxId` or project slug ([format](../references/project-notes.md)).
 
 **Evidence delivered:** Target mode (`sandbox` 60-min preview or `prod`), live URL (plus `defaultUrl` / `primaryDomain` when present on prod), `sandboxId` or `deploymentId`, and the `proof` summary (HTTP status and `ttfbMs`).

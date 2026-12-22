@@ -7,10 +7,23 @@ All notable changes to `creek-playbooks` are documented in this file.
 ### Added
 
 - Uninstall steps in `README.md`, `install.md`, and `docs/quickstart.md`, plus a recommended install-into-your-app-folder option and a `/creek-mode` fallback prompt in the quickstart.
+- `resume` playbook for returning to an earlier app: expired or lost link, continuing later, or moving to another computer.
+- `references/user-steps.md` (signing in, entering secrets, cost questions) and `references/project-notes.md` (app folder, `CREEK-NOTES.md`, save points, undo).
+- `docs/adapters/claude-code-desktop.md`: setup and first app in the Claude desktop app for people who do not use a terminal.
+- `preflight.mjs` stops a deploy that would publish agent files, notes, or `.env.*` variants from a static project folder, until `.assetsignore` lists them.
+- Route eval cases for returning, undo, and concept questions, plus agent scenario `E10`.
+
+### Changed
+
+- Final reports start with the link, what to try, when it ends, and a next step. Technical evidence follows.
+- `change` covers small text and color edits and undoing the last edit, and makes a save point first.
+- Secrets are entered in the Creek dashboard by the user, never pasted into chat.
 
 ### Fixed
 
 - `npx skills add` no longer installs the contributor-only `verify-creek-playbooks` harness: its frontmatter is marked `metadata.internal: true`, which the Agent Skills installer skips.
+- Sandboxes can be ended early through the sandbox API from the same IP. Earlier wording said this was impossible.
+- Instructor notes no longer call a Creek account free.
 
 ## 0.3.0 — 2026-12-21
 

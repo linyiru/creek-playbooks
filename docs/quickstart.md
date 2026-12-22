@@ -13,7 +13,7 @@ Skip this section if you already use Node.js and an AI coding tool.
 
 1. **Install Node.js.** Go to [nodejs.org](https://nodejs.org), download the version marked **LTS**, and run the installer.
 2. **Check that it worked.** Open a terminal (on macOS: the **Terminal** app; on Windows: **PowerShell**), type `node -v`, and press Enter. You should see `v18` or a higher number.
-3. **Install one AI coding tool:** Cursor, Claude Code, or Antigravity. The matching page under [`adapters/`](adapters/) covers that tool.
+3. **Install one AI coding tool:** Cursor, Claude Code, or Antigravity. The matching page under [`adapters/`](adapters/) covers that tool. If you do not normally use a terminal, use the Claude desktop app and follow [its step-by-step guide](adapters/claude-code-desktop.md) instead of the rest of this section.
 4. **Get this playbooks folder.** The repository is private for now, so ask its owner to add your GitHub account first (or to send you the folder as a ZIP). With access and git, run `git clone https://github.com/lipowen/creek-playbooks.git`. With access but without git, open the repository page on GitHub, click **Code → Download ZIP**, and unzip it.
 5. **Open the folder in your AI coding tool**, then continue with step 2 below.
 
@@ -26,8 +26,8 @@ Skip this section if you already use Node.js and an AI coding tool.
   ```
 
   Then open that folder in your AI coding tool. Your app files stay in their own folder, and the playbooks only apply inside it.
-- **Fastest (no install):** Clone this repository and open the folder in Cursor, Claude Code, or Antigravity. [`AGENTS.md`](../AGENTS.md) and [`CLAUDE.md`](../CLAUDE.md) wire everything up automatically.
-- **Tool-specific install:** Follow [`adapters/cursor.md`](adapters/cursor.md), [`adapters/claude-code.md`](adapters/claude-code.md), or [`adapters/antigravity.md`](adapters/antigravity.md).
+- **Only looking around (no install):** Do not build your app inside this repository. To read or try the playbooks, clone this repository and open the folder in Cursor, Claude Code, or Antigravity. [`AGENTS.md`](../AGENTS.md) and [`CLAUDE.md`](../CLAUDE.md) wire everything up automatically.
+- **Tool-specific install:** Follow [`adapters/cursor.md`](adapters/cursor.md), [`adapters/claude-code.md`](adapters/claude-code.md), [`adapters/claude-code-desktop.md`](adapters/claude-code-desktop.md), or [`adapters/antigravity.md`](adapters/antigravity.md).
 
 ## 2. Start in plain language
 

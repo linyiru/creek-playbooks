@@ -4,7 +4,7 @@
 
 ## Prerequisites
 
-**All commands in this playbook require `creek login`.** Start by running `npx -y creek@latest whoami --json`. If the user is unregistered, stop and explain that `db`, `env`, `domains`, and `projects` are unavailable without login (and remind them that anonymous sandboxes do not keep data across `creek claim`).
+**All commands in this playbook require `creek login`.** Start by running `npx -y creek@latest whoami --json`. If the user is unregistered, stop, explain that `db`, `env`, `domains`, and `projects` are unavailable without login, and give the [sign-in steps](../references/user-steps.md) (and remind them that anonymous sandboxes do not keep data across `creek claim`).
 
 ## Workflows
 
@@ -22,7 +22,7 @@
 
 ### B. Manage API keys and environment variables
 1. Never put API keys, tokens, or passwords in source code, `creek.toml`, or git commits.
-2. Set values with explicit target scope:
+2. Have the user enter secret values themselves in the Creek dashboard ([steps](../references/user-steps.md)). For values that are not secret, set them with an explicit target scope:
    ```bash
    npx -y creek@latest env set <KEY> <VALUE> --target production|preview|all --json
    ```
