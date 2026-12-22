@@ -5,7 +5,7 @@
 ## Steps
 
 1. **Confirm prerequisites (Requires `creek login` and at least two active production deploys).** Run `npx -y creek@latest whoami --json`.
-   - Unregistered sandboxes cannot roll back and have no deployment history. Explain this plainly and move to [`bug-fix.md`](bug-fix.md) to fix and redeploy (watching the 3-sandbox/IP cap).
+   - Unregistered sandboxes cannot roll back and have no deployment history. If the user wants the earlier version back, restore the last save point with [Undo](../references/project-notes.md) and redeploy. An older sandbox link that has not expired still shows the older version. If there is no save point, explain this plainly and move to [`bug-fix.md`](bug-fix.md) (watching the 3-sandbox/IP cap).
 2. **List recent deployments.** Run:
    ```bash
    npx -y creek@latest deployments list --project <slug> --json

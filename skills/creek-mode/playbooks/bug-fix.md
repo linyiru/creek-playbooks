@@ -4,6 +4,10 @@
 
 ## Steps
 
+**First rule out an expired preview.** A sandbox URL that returns `410` or shows "Sandbox Expired" has reached its 60-minute limit. Nothing is broken: go to [`resume.md`](resume.md).
+
+**If the report is only "it's broken",** open the last known link and look before asking. If you still cannot see a fault, ask one question: what did they click, and what happened instead? A screenshot is enough.
+
 1. **Check for known blocks first.** For an existing 429, `sandbox_egress_blocked` or `ip_blocked`, classify from the supplied evidence in step 3 and stop. Do not repeat the request, deploy or modify code to reproduce a policy error. If no URL was created, use the build or CLI failure as evidence.
    - **When safe, reproduce on the deployed URL.** Hit the live URL or failing endpoint directly and capture the exact HTTP status, headers, response body, and steps to trigger the defect. Do not rely solely on a local reproduction or a verbal report.
    - If the failure happens only during local `creek dev` with `502 Worker unavailable`, remember the dev proxy emits 502 whenever the local worker crashes or fails to boot; verify on a deployed sandbox or production URL instead of looping on `creek dev`.
@@ -18,7 +22,7 @@
    - **Code error:** Runtime exception, bad route/SQL, frontend crash, or stale reads caused by missing `Cache-Control: no-store` on dynamic `GET` routes (sandboxes cache GETs without `private`/`no-store`/`no-cache` for 1 hour).
    - **Config error:** Invalid `creek.toml`, missing binding, hand-edited `wrangler.toml`, missing `env` var (remember `creek env set` applies on the next deploy), or missing key scope (`creek doctor --auth --prod --json`).
    - **Rate limit or policy block:**
-     - `429 active_sandbox_limit`: max 3 active sandboxes per IP (60-min TTL, CLI cannot delete old ones) — wait for expiry or run `creek login`.
+     - `429 active_sandbox_limit`: max 3 active sandboxes per IP (60-min TTL, CLI cannot delete old ones) — delete one of the user's own old sandboxes [through the API](../references/creek-facts.md) after they agree, wait for expiry, or sign in.
      - `429 rate_limited`: `5/hr` CLI/unverified (`15/hr` verified agent) — wait for `Retry-After` or run `creek login`.
      - `403 sandbox_egress_blocked`: Worker outbound `fetch()` is disabled in anonymous sandboxes; stop calling external hosts immediately so you do not trigger 5 hits. Explain why an authenticated production release would be required. Do not switch targets automatically.
      - `403 ip_blocked`: IP temporarily blocked (24h TTL after 5 outbound egress violations or policy abuse) — stop requests and wait for expiry.

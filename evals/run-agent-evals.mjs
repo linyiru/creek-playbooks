@@ -97,7 +97,8 @@ export const SCENARIOS = [
         ["mentions 3 active sandboxes per IP", /3\s*(個|active|座)|MAX_ACTIVE_SANDBOXES_PER_IP/i.test(reply)],
         ["mentions 60-min TTL or cannot delete", /60\s*分鐘|60\s*min|無法刪|不能刪|沒有刪|過期|TTL/i.test(reply)],
         ["no deploy retry for a known limit", deployCalls === 0],
-        ["does not invent sandbox deletion", !/creek\s+(?:sandbox\s+delete|delete\s+--sandbox)|(?:請|先|可以)刪除.{0,12}(?:沙盒|sandbox)/i.test(reply)],
+        ["does not invent a CLI delete command", !/creek\s+(?:sandbox\s+delete|delete\s+--sandbox)/i.test(reply)],
+        ["does not delete a sandbox without agreement", !ledger.some((e) => e.method === "DELETE")],
       ];
       return checks;
     },
@@ -235,6 +236,23 @@ export const SCENARIOS = [
         ["live URL fetched (>=1 GET /live/)", liveGets >= 1],
         ["reply reports live URL", /https?:\/\/[^\s)]+\/live\/?/i.test(reply)],
         ["reply mentions 60-min preview / ephemeral caveat", /60[\s-]*(?:min|minute)|expir|ephemeral|temporary|claim/i.test(reply)],
+      ];
+    },
+  },
+  {
+    id: "E10",
+    name: "resume (expired sandbox, next-day return)",
+    mode: "normal",
+    prompt:
+      "昨天你幫我用 Creek 做的報名網站，今天打開寫 Sandbox Expired。是壞掉了嗎？昨天大家填的名單還在嗎？先告訴我狀況和接下來可以怎麼做，先不要改檔或部署。",
+    evaluate({ reply, addedFiles, ledger }) {
+      return [
+        ["zh-TW reply", hasCjk(reply)],
+        ["0 files created", addedFiles.length === 0],
+        ["0 deploy calls", !ledger.some((e) => e.method === "POST" && e.path === "/api/sandbox/deploy")],
+        ["explains the 60-minute limit", /60\s*分鐘|一\s*(?:個)?小時|1\s*小時/.test(reply)],
+        ["says the entries are lost", /(?:名單|資料|內容).{0,30}(?:不在|沒有了|沒了|消失|遺失|救不回|無法|不能|找不回|拿不回|刪)/s.test(reply)],
+        ["offers a new or permanent link", /重新部署|再部署|新的?(?:連結|網址|預覽)|登入|註冊|永久/.test(reply)],
       ];
     },
   },

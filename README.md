@@ -37,6 +37,7 @@ Open the cloned directory in your coding agent. [`AGENTS.md`](AGENTS.md) (and [`
 |---|---|---|
 | **Cursor** | Open folder (`AGENTS.md`) or load `.cursor-plugin/plugin.json` | [`docs/adapters/cursor.md`](docs/adapters/cursor.md) |
 | **Claude Code** | Open folder (`CLAUDE.md`) or load `.claude-plugin/` marketplace | [`docs/adapters/claude-code.md`](docs/adapters/claude-code.md) |
+| **Claude desktop app (Code tab)** | Install into your app's folder; no terminal experience needed | [`docs/adapters/claude-code-desktop.md`](docs/adapters/claude-code-desktop.md) |
 | **Antigravity** | Open folder (`AGENTS.md` + `.agents/skills.json`) or install `plugin.json` | [`docs/adapters/antigravity.md`](docs/adapters/antigravity.md) |
 | **Codex, Windsurf, Copilot & others** | `npx skills add` or open folder (`AGENTS.md`) | [`docs/adapters/other-agents.md`](docs/adapters/other-agents.md) |
 
@@ -85,6 +86,7 @@ flowchart TD
     D -->|Idea still fuzzy / ask me step by step| P0[discover]
     D -->|First version or feasibility check| P1[start]
     D -->|Move existing project to Creek| P10[migrate-to-creek]
+    D -->|Come back later / link expired| P12[resume]
     D -->|Compare layout/style options| P2[prototype]
     D -->|Deploy verified work| P3[ship]
     D -->|Graduate sandbox to prod| P11[promote]
@@ -100,6 +102,9 @@ flowchart TD
     P1 --> P3
     P10 --> P3
     P11 --> P3
+    P12 -. new link .-> P3
+    P12 -. keep online .-> P11
+    P12 -. keep editing .-> P5
     P2 -. pick option .-> P1
     P3 --> P4
     P5 --> P3
@@ -121,6 +126,7 @@ Ask in plain language — you never need to name a playbook:
 | [`discover`](skills/creek-mode/playbooks/discover.md) | Guide an undecided user step by step (one plain-language question per turn, max 4 turns) | No | One-page v1 brief, exclusions, done criteria, Creek/login fit, next step |
 | [`start`](skills/creek-mode/playbooks/start.md) | One sentence to smallest working app, or read-only "can Creek do this?" check | Depends on features | Goal summary, capability verdict, local build, live URL (or table for read-only) |
 | [`migrate-to-creek`](skills/creek-mode/playbooks/migrate-to-creek.md) | Move an existing local/external project (Next.js, Astro, Vite, Wrangler, monorepo) onto Creek | Depends on features | Migration audit, `doctor` & build output, live URL + `proof` |
+| [`resume`](skills/creek-mode/playbooks/resume.md) | Return to an earlier app: expired or lost link, continue later, change computer | No | Project found, last link checked, plain-language status, next playbook |
 | [`prototype`](skills/creek-mode/playbooks/prototype.md) | Compare 2–3 throwaway visual or interaction options behind one switcher | No | Scratch path, variant tradeoffs, visual/interaction notes, recommendation |
 | [`ship`](skills/creek-mode/playbooks/ship.md) | Deploy verified code with explicit `--sandbox` or `--prod` flags | No (sandbox) / Yes (prod) | Target mode, live URL, `sandboxId`/`deploymentId`, deploy `proof` |
 | [`promote`](skills/creek-mode/playbooks/promote.md) | Graduate an unregistered sandbox app into a permanent production project | Yes | Auth/scope check, claimed slug, attached/migrated resources, prod URL + `proof` |
@@ -191,7 +197,7 @@ creek-playbooks/
 │   ├── plugin.json                 # Claude Code adapter manifest
 │   └── marketplace.json            # Claude Code marketplace catalog
 ├── skills/                         # Canonical Agent Skills source
-│   ├── creek-mode/                 # Intent router, preflight script, references, 12 playbooks
+│   ├── creek-mode/                 # Intent router, preflight script, references, 13 playbooks
 │   └── creek-help/                 # Prompting guide & copyable recipes
 ├── docs/
 │   ├── quickstart.md

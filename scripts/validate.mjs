@@ -9,6 +9,7 @@ const EXPECTED_PLAYBOOKS = [
   "discover",
   "start",
   "migrate-to-creek",
+  "resume",
   "prototype",
   "ship",
   "promote",

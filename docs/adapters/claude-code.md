@@ -1,8 +1,12 @@
 # Using creek-playbooks in Claude Code
 
+Using the Claude desktop app instead of a terminal? Follow [`claude-code-desktop.md`](claude-code-desktop.md).
+
 Claude Code uses the canonical `skills/` directory through [`CLAUDE.md`](../../CLAUDE.md), [`.claude-plugin/plugin.json`](../../.claude-plugin/plugin.json), and [`.claude-plugin/marketplace.json`](../../.claude-plugin/marketplace.json).
 
 ## Option 1: Open the folder (no install)
+
+Good for reading or trying the playbooks. To build an app, install them into the app's own folder instead ([quickstart](../quickstart.md)).
 
 Clone `lipowen/creek-playbooks` and launch Claude Code inside it. [`CLAUDE.md`](../../CLAUDE.md) points directly to [`AGENTS.md`](../../AGENTS.md) and [`skills/creek-mode/SKILL.md`](../../skills/creek-mode/SKILL.md).
 

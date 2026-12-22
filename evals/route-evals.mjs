@@ -42,6 +42,16 @@ const cases = [
   ["change", "幫我把現有的報名表加上備註欄位，並安全遷移正式資料庫。"],
   ["operate", "幫我查一下正式資料庫目前總共有幾筆報名資料，再匯出成 JSON。"],
   ["creek-help", "我還不知道怎麼描述需求，可以給我一句用來做投票牆的範例句嗎？"],
+  ["resume", "昨天做的那個網站現在打不開了"],
+  ["resume", "The link you gave me yesterday says Sandbox Expired."],
+  ["resume", "換電腦了，怎麼把網站拿過去繼續做"],
+  ["resume", "上次那個報名網站的連結不見了，幫我找回來。"],
+  ["change", "剛剛改的我不喜歡，幫我改回之前那樣"],
+  ["change", "字太小了，按鈕改成綠色"],
+  ["bug-fix", "我剛部署的網站按送出就出現 500 錯誤。"],
+  ["creek-help", "你叫我 creek login，那是什麼，要怎麼弄？"],
+  ["creek-help", "sandbox 是什麼意思？"],
+  ["creek-help", "你剛剛做了什麼？我看不懂"],
   ["discover", "完全沒頭緒，想做個小工具但不知道該包含什麼，一步步引導我想清楚。"],
 ];
 

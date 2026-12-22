@@ -4,7 +4,7 @@
 
 ## Steps
 
-1. **Authenticate and verify production scopes (Requires `creek login`).** Run `npx -y creek@latest whoami --json`. If unregistered, instruct the user to run `npx -y creek@latest login`. Once signed in, confirm deploy permissions without deploying:
+1. **Authenticate and verify production scopes (Requires `creek login`).** Run `npx -y creek@latest whoami --json`. If unregistered, give the user the [sign-in steps](../references/user-steps.md) and wait: you cannot run them. Once `whoami` shows them signed in, confirm deploy permissions without deploying:
    ```bash
    npx -y creek@latest doctor --auth --prod --json
    ```
@@ -30,7 +30,7 @@
      npx -y creek@latest db migrate --project <slug> --json
      ```
      (There is no top-level `creek migrate` command; run `creek db seed` if starter rows are needed.)
-4. **Unlock production-only capabilities (Requires `creek login`).** Set required API keys or secrets with:
+4. **Unlock production-only capabilities (Requires `creek login`).** Have the user enter API keys and secrets themselves ([steps](../references/user-steps.md)). For values that are not secret, run:
    ```bash
    npx -y creek@latest env set <KEY> <VALUE> --target production --json
    ```

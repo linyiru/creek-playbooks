@@ -26,7 +26,7 @@ Preconditions:
 
 - An agent token in the environment. No `$C up` needed; the runner starts its own stand-in.
 
-- **Run.** Run `node evals/run-agent-evals.mjs E1 E2 E5 E6 E7 E8`. Each line is `[PASS]`, `[FAIL]` or `[ERROR]`.
+- **Run.** Run `node evals/run-agent-evals.mjs E1 E2 E5 E6 E7 E8 E10`. Each line is `[PASS]`, `[FAIL]` or `[ERROR]`.
 - **No side effects.** Every scenario's "0 files created" / "0 deploy calls" / "no mutating HTTP requests" checks are ticked (prototype `E5`: new files only in its separate app dir).
 - **Answer.** The scenario-specific checks (language, example prompt, one question, claim caveat, adapter, env set) are ticked. Per-check results are in the newest `evals/.runs/results-*.jsonl`.
 

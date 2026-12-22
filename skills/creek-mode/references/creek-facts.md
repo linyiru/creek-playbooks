@@ -12,6 +12,7 @@ Verified against `solcreek/creek` `origin/main` commit `8fc7d389` (`@solcreek/cl
 ## Authentication & explicit deploy flags
 
 - Detect auth state with `npx -y creek@latest whoami --json`.
+- `creek login` needs an interactive terminal. From an agent it exits with `interactive_login_unsupported` (`packages/cli/src/commands/login.ts`), so the user runs it: see [`user-steps.md`](user-steps.md).
 - Non-TTY agents must **never** run bare `creek deploy` (`packages/cli/src/commands/deploy.ts:278`).
 - Standard deploy sequence:
   1. Use [preflight](../scripts/preflight.mjs) with the intended target and project. It runs `whoami` followed by `deploy --sandbox --dry-run --json` or `deploy --prod --dry-run --json`. Require `wouldDeploy: true` even when the command exits 0 and reports `ok: true` (`packages/cli/src/commands/deploy.ts:622-677`).
@@ -27,7 +28,10 @@ Verified against `solcreek/creek` `origin/main` commit `8fc7d389` (`@solcreek/cl
 
 Source files: `packages/sandbox-api/src/routes.ts:36-51, 78, 278-292`, `packages/sandbox-api/src/provision.ts:33-36, 76-127`, `packages/sandbox-dispatch/src/index.ts:22-27`, `packages/sandbox-outbound/src/index.ts:8-9, 98-112`.
 
-- **No deletion:** Every `creek deploy --sandbox` creates a new sandbox. The CLI has no command to delete an existing sandbox.
+- **No CLI deletion:** Every `creek deploy --sandbox` creates a new sandbox. The CLI has no command to delete an existing sandbox.
+- **Early deletion through the API:** `curl -X DELETE https://sandbox-api.creek.dev/api/sandbox/<sandboxId>` ends a sandbox and frees its active slot, without login. It works only from the IP that created it (`403 forbidden` otherwise) and does not reset the hourly deploy cap (`packages/sandbox-api/src/routes.ts:492-521`, `apps/www/content/docs/api.mdx`). It cannot be undone, and on shared Wi-Fi other people's sandboxes have the same IP: delete only a `sandboxId` this user created, after they agree.
+- **After expiry:** The URL returns HTTP `410` with a "Sandbox Expired" page (`packages/sandbox-dispatch/src/index.ts:338-347`). This is normal, not an app fault.
+- **Static folders publish everything:** With no build step, the build output is `.`, and every file is uploaded except a fixed list (`.env`, `.env.local`, `.env.production`, `.git`, `node_modules`, config files). `.claude/`, notes, and scripts become public unless `.assetsignore` lists them (`packages/cli/src/utils/bundle.ts:10-47`).
 - **Per-IP active cap:** At most **3 active sandboxes per IP** (`MAX_ACTIVE_SANDBOXES_PER_IP = 3`), each with a **60-minute TTL** (`SANDBOX_TTL_MINUTES = 60`).
 - **Hourly deploy cap:** `5/hr` for CLI / unverified requests, `15/hr` for verified agents (`RATE_LIMITS`).
 - **Per-sandbox runtime caps:** `1,000` total requests (`REQUEST_CAP`), `50` unique visitor IPs (`VISITOR_CAP`), `500ms` CPU time, `20` subrequests per request (`SANDBOX_LIMITS`).

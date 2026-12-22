@@ -2,9 +2,9 @@
 name: creek-help
 description: >-
   Use when a Creek user asks how to use creek-playbooks, which playbook fits
-  their task, what to say to get started, or why a Creek command asks for
-  login. Provides concise guidance and copyable prompts without editing files
-  or deploying.
+  their task, what to say to get started, what a Creek term means, what signing
+  in involves, or why a Creek command asks for login. Provides concise
+  guidance and copyable prompts without editing files or deploying.
 ---
 
 # Creek Help
@@ -22,6 +22,8 @@ Always respond in the same language the user writes in. Keep CLI commands, flags
    - Looking for a ready-to-paste prompt for a specific app or task → read [`references/recipes.md`](references/recipes.md).
    - Unsure which workflow handles their goal → summarize the matching playbook from [`../creek-mode/SKILL.md`](../creek-mode/SKILL.md).
    - Asking what a sandbox is, what happens after it expires, or whether to sign up → read [`references/sandbox-and-account.md`](references/sandbox-and-account.md) and answer in its plain wording.
+   - Asking how to sign in, where to type a command, how to enter an API key, or what it costs → read [`../creek-mode/references/user-steps.md`](../creek-mode/references/user-steps.md) and give the steps in full.
+   - Asking what you just did, or saying they do not understand → explain in at most five short sentences without jargon: what changed, where to see it, and whether anything needs their attention. Do not repeat the technical report.
    - Wondering whether something works without signing up → read [`../creek-mode/references/auth-matrix.md`](../creek-mode/references/auth-matrix.md) and [`../creek-mode/references/creek-facts.md`](../creek-mode/references/creek-facts.md).
 2. **Keep it actionable and short:**
    - Give the direct answer first.
