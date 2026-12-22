@@ -9,6 +9,7 @@ const LOCAL_CLI = "/Users/vincent/projects/solcreek/creek/packages/cli/dist/inde
 
 const REQUIRED_TOP_LEVEL = [
   "whoami",
+  "login",
   "deploy",
   "verify",
   "status",
@@ -30,7 +31,6 @@ const REQUIRED_TOP_LEVEL = [
 ];
 
 const KNOWN_EXTRA_TOP_LEVEL = new Set([
-  "login",
   "logout",
   "keys",
   "top",

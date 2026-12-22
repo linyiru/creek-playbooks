@@ -8,13 +8,13 @@ Before creating files, check where you are. If the open folder is the `creek-pla
 
 ## `CREEK-NOTES.md`
 
-Create it in the app folder after the first successful deploy, and update it after each deploy, promotion, or rollback. Skip it when the user declines, only asked for a deploy, or the repository already has a place for this. Write it in the user's language. Keep it under 20 lines, and never include secrets or personal data.
+Create it in the app folder after the first successful deploy, and update it after each deploy or rollback. Skip it when the user declines, only asked for a deploy, or the repository already has a place for this. Write it in the user's language. Keep it under 20 lines, and never include secrets or personal data.
 
 ```markdown
 # <App name>
 - What it does: <one line>
-- Link: <URL> (temporary, ends <local date and time> | permanent)
-- Sandbox or project: <sandboxId | project slug>
+- Link: <URL> (describe the environment)
+- Project: <slug>
 - Last working version: <save point id and one-line description>
 - Next idea: <one line, or none>
 ```
@@ -31,12 +31,13 @@ A plain HTML app with no build step deploys **the whole folder**, including `.cl
 .cursor/
 .env*
 CLAUDE.md
+AGENTS.md
 CREEK-NOTES.md
-scripts/
+scripts/check-live.mjs
 skills-lock.json
 ```
 
-[`preflight.mjs`](../scripts/preflight.mjs) stops the deploy when such files would be published.
+Review `scripts/` file by file. Exclude private tooling by its exact path and keep browser assets such as `scripts/app.js` and their imports public. Check the built site with those exclusions applied. [`preflight.mjs`](../scripts/preflight.mjs) stops the deploy when such files would be published.
 
 ## Save points
 
@@ -64,6 +65,6 @@ A save point is a local git commit. Call it a "save point" when talking to a non
    ```
    Then commit it as a new save point. Never use `git reset --hard` or `git clean`.
    In a repository with the user's own history, revert only the edits you made.
-4. Build, deploy through [`ship.md`](../playbooks/ship.md) if the bad version was online, and check the link.
+4. Build and test the restored files locally. If the user requested live recovery, verify the restored live URL. Use [`ship.md`](../playbooks/ship.md) only if a new release is still needed and authorized.
 
-Undo covers files only. Rows already saved in a database, and database structure changes, are not undone. If the bad change is live on a permanent site, use [`rollback.md`](../playbooks/rollback.md) first.
+Undo covers files only. Rows already saved in a database, and database structure changes, are not undone. If the user requests a live restore, use [`rollback.md`](../playbooks/rollback.md) first.

@@ -13,7 +13,7 @@ Labels and requirements below follow the official [quickstart](https://code.clau
 | [Node.js](https://nodejs.org) 18 or newer (LTS) | Yes, for Creek | The Code tab works without it, but every `npx creek` command needs it |
 | `claude` command-line tool | No | The desktop app includes Claude Code |
 | Git | No | Only needed for the app's Worktree feature. Save points use it when it is available |
-| Creek account | No, to try things | Needed for a link that stays online |
+| Creek account | Only for publishing | Try the app locally first |
 
 ## Set up once
 
@@ -30,16 +30,15 @@ Labels and requirements below follow the official [quickstart](https://code.clau
 
 ## Your first app
 
-> /creek-mode Build a one-page countdown to our team dinner on 15 January. Put it online with Creek without signing up, check that it works on a phone, and give me the link.
+> /creek-mode Build a one-page countdown to our team dinner on 15 January. Show me a local preview and check it at phone width.
 
 - **Claude asks for permission several times.** Each request shows the file change or command. Files in your app folder and commands starting with `npx -y creek@latest` are expected. If you do not recognize one, decline and ask "What does this do, and why do you need it?"
 - **To see the app before it goes online,** ask "Show me the app here first." Claude can open it in the **Browser** pane.
 - **To show Claude a problem,** drag a screenshot into the prompt box or use the **+** button.
-- **The link stops working after 60 minutes** unless you sign up for Creek. Your files stay in the folder.
 
-## Sign in to Creek (only for a permanent link)
+## Publish when ready
 
-Claude cannot do this step for you.
+Ask Claude to publish to Creek production. If it offers to open the browser, review the account and access yourself before connecting. If it asks you to use a terminal instead, follow these steps.
 
 1. Click **Terminal** at the top of the session, or press `Ctrl` + `` ` ``. If there is no button, look under **View options**.
 2. Paste `npx -y creek@latest login` and press Enter. On Windows, if it says running scripts is disabled, use `npx.cmd -y creek@latest login`.
@@ -65,10 +64,10 @@ To undo a change, say "Put it back the way it was before that change."
 | `creek-mode` is not in the `/` list | Check that the session uses the folder where you installed it, then start a new session |
 | Your files are not in your folder | Check that **Worktree** is off and that you picked **Local**, not **Cloud** |
 | "Git is required" | Turn **Worktree** off, or install Git |
-| "Sandbox Expired" | Normal after 60 minutes. Ask for a new link |
+| The local link stopped working | Open the app folder and restart the local server |
 
 ## Guiding a group
 
 - **Before the session,** have everyone finish steps 1 to 6 and confirm that `node -v` prints a version in the **Terminal** pane. Installing on the day is the slowest part.
-- **Plan for shared Wi-Fi.** Only 3 active sandboxes are allowed per internet connection. See [`instructor-notes.md`](../instructor-notes.md).
+- **Start locally.** Each person signs in only for publication. See [`instructor-notes.md`](../instructor-notes.md).
 - **Run steps 7 and 8 and the sign-in once yourself** on a clean macOS and a clean Windows computer first.

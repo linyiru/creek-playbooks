@@ -17,18 +17,15 @@ visitor → Creek's router (looks up the hostname) → your project's live versi
 
 ## Three places your code can run
 
-| | Sandbox | Preview (branch or pull request) | Production |
+| | Local | Preview (branch or pull request) | Production |
 |---|---|---|---|
-| How to create it | `creek deploy --sandbox` | Push a non-production branch with the [GitHub connection](../../creek-mode/playbooks/automate.md) | `creek deploy --prod`, or push the production branch |
-| Account | Not needed | Needed | Needed |
-| Lifetime | 60 minutes | No 60-minute limit | No 60-minute limit |
-| Database, storage, cache | New and temporary | **The same ones production uses** | The project's own |
-| Environment variables | None | Those set for `all` or `preview` | Those set for `all` or `production` |
-| Calls to external APIs from the server | Blocked | Allowed | Allowed |
-| Migrations | Applied automatically | Never applied | Only when you ask (see below) |
-| Cron and queues | No | No | Yes |
+| How to start | Project dev server or `creek dev` | Push a branch with the [GitHub connection](../../creek-mode/playbooks/automate.md) | `creek deploy --prod` or authorized production push |
+| Account | No | Yes | Yes |
+| Data | Use local fixtures | **Shares production resources** | Persistent team resources |
+| Environment variables | Local config | `all` or `preview` | `all` or `production` |
+| Release migrations | Test locally | Skipped | Opt in |
 
-A preview is not isolated from production data. To run code you do not trust, use a sandbox.
+For a first demo, stay on the local machine with synthetic data. Confirm before sharing a preview that uses production resources.
 
 `creek deploy --prod` ignores which git branch you are on: it publishes the files in the current folder.
 

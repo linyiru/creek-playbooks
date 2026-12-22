@@ -6,7 +6,7 @@
 
 ## Steps
 
-1. **Confirm the project already deploys by hand.** Automation repeats a working deploy; it does not fix a broken one. If the project has no production deployment yet, run [`ship.md`](ship.md) or [`promote.md`](promote.md) first. Note the project slug, the production branch, and any build command, monorepo subdirectory, or tests that must pass first.
+1. **Confirm the project already deploys by hand.** Automation repeats a working deploy; it does not fix a broken one. If it needs a first release, obtain production authorization before [ship](ship.md). Note the project slug, the production branch, and any build command, monorepo subdirectory, or tests that must pass first.
 2. **Choose one method.** Using both on the same branch deploys every push twice.
 
    | | GitHub connection (default choice) | CI job with a key |
@@ -16,10 +16,10 @@
    | Push to another branch or a pull request | Creates a preview URL | Nothing, unless you add it |
    | Key to store | None | `CREEK_TOKEN` in the CI secret store |
 
-3. **Explain what previews can reach before turning them on.** A branch or pull request preview is **not** a sandbox. It runs with the project's **production database, storage, and cache**, plus every environment variable that is not limited to production.
+3. **Explain what previews can reach before turning them on.** A branch or pull request preview runs with the project's **production database, storage, and cache**, plus every environment variable that is not limited to production.
    - Keep production secrets out of previews. In the dashboard the user limits each one to production; for values that are not secret, use `env set <KEY> <VALUE> --target production`. The default target is `all`, which includes previews.
    - Preview code that writes data writes to production data.
-   - To try code nobody has reviewed, use `deploy --sandbox`, which has no access to the project's data or secrets.
+   - To try code nobody has reviewed, review it locally with sample data and without production credentials.
    - Branch deploys never run migrations. Code that needs a new column fails on its preview until production has that column.
 4. **Set it up.**
 

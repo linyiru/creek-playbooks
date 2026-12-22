@@ -71,7 +71,7 @@ Restart or reload your agent session if newly installed skills do not appear rig
 
 ## Step 4 (Optional): Authenticate with Creek
 
-Unregistered users can immediately deploy 60-minute sandboxes (`--sandbox`). For permanent deployments, databases, env secrets, custom domains, logs, metrics, rollbacks, or Worker outbound API calls, sign in:
+Local development needs no account. To publish or manage a Creek project, follow the [browser or terminal sign-in guide](skills/creek-mode/references/user-steps.md). The terminal command is:
 
 ```bash
 npx -y creek@latest login

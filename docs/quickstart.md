@@ -1,11 +1,11 @@
 # Quickstart
 
-`creek-playbooks` works for all Creek users — whether you already have an account or want to try Creek without signing up first.
+Build and test your app locally before signing up. You need a Creek account to publish it.
 
 ## Requirements
 
 - **Node.js 18+** (so `npx -y creek@latest` can run without a global install)
-- One of: **Cursor**, **Claude Code**, or **Antigravity**
+- An agent that supports Agent Skills or reads `AGENTS.md`
 
 ## 0. First time? Set up your computer
 
@@ -35,8 +35,8 @@ You do not need to memorize commands. Tell your agent what you want to build, ve
 
 Examples:
 
-- Unregistered tryout:
-  > Build a simple countdown timer and team picker page. Deploy it to Creek and verify it works on a phone.
+- Local tryout:
+  > Build a simple countdown timer and team picker page. Show me a local preview and check that it works on a phone. Do not publish yet.
 - Asking before building:
   > Can Creek run an app with a form and image uploads without signing up first?
 - Need prompt ideas:
@@ -46,21 +46,15 @@ Mentioning "Creek" in your request is the most reliable way to get the Creek ste
 
 > /creek-mode Build an event sign-up form that saves name and email.
 
-## 3. Understand unregistered vs registered
+## 3. Publish when ready
 
-In short: without an account, your app gets a free link that disappears after 60 minutes, along with anything typed into it. Sign up when the app has to stay online, keep real data, or talk to other online services. [`sandbox-and-account.md`](../skills/creek-help/references/sandbox-and-account.md) explains this in plain language, including when to sign up and why to keep your project folder safe.
+Your local demo needs no account. Keep the folder and restart its dev server to return later.
 
-Your agent checks `npx -y creek@latest whoami --json` automatically:
+> Publish this project to Creek production. Help me sign up if needed, then verify the real URL.
 
-- **Unregistered (anonymous sandbox):**
-  - Free 60-minute preview URL (`--sandbox`), no account required.
-  - Supports static apps, Workers, and up to **1 D1 + 1 R2 + 1 KV** (max 3 resources total).
-  - Hard limits: max **3 active sandboxes per IP**, `5/hr` CLI deploys (`15/hr` verified agents), no user secrets/env vars, no Cron/Queue/Workers AI, and **no outbound network calls from the Worker** (5 blocked calls ban the IP for 24 hours).
-  - `creek claim <sandboxId> [--name <slug>]` reserves an **empty project only** — it does **not** promote the sandbox deploy or carry over sandbox D1 data.
-- **Registered (`creek login`):**
-  - Permanent production deploys (`--prod`), custom domains, secrets (`creek env`), persistent team databases (`creek db`), `logs`, `metrics`, `rollback`, and outbound external API access.
+For a first release, the agent checks your CLI sign-in. On a supported local desktop, it can open a browser with your agreement. Choose **Sign up** or sign in, review the account and permissions, then approve the connection you started. Otherwise follow the [terminal instructions](../skills/creek-mode/references/user-steps.md). Never paste a password or token into chat.
 
-To upgrade from an unregistered tryout, run `npx -y creek@latest login`, reserve a project name with `creek claim <sandboxId> [--name <slug>]` if desired, and then deploy fresh with `creek deploy --prod --json`.
+The agent checks the connection in the same environment, confirms the intended project and runs a deployment plan. Only a requested production release goes live. For private tests keep using local data. [Branch previews](../skills/creek-help/references/how-creek-works.md) share production resources.
 
 ## 4. Remove the playbooks when you are done
 

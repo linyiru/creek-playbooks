@@ -1,28 +1,20 @@
 # Verify
 
-**Scope:** Prove on the live deployed URL that the app works end to end, fits a mobile screen, leaks no secrets, and is covered by a re-runnable check script.
+**Scope:** Prove the requested behavior at its actual target. An inspection request stays read-only. Preserve all user criteria and existing assertions.
 
-## Steps
+## Choose the checks
 
-1. **Check the live page and expected content.** Run:
-   ```bash
-   npx -y creek@latest verify "<URL>" --contains "<distinct app text>" --json
-   ```
-   - `--contains` accepts **one** substring per invocation; run it again for additional markers.
-   - Do not match the entire HTML document on a sandbox URL — sandboxes inject a banner script.
-   - Works without login.
-2. **Check permission before testing writes.** Treat production and unknown data as read-only unless authorized for scoped test writes. Review existing scripts for side effects before running them. If writes are out of scope, use a read-only smoke test and identify persistence as unverified.
-   - **When authorized, exercise a real write-then-read.** For forms, voting walls, CRUD tools, or uploads, submit a realistic test record against the live endpoint (or UI), then fetch it back immediately and reload to confirm persistence and catch stale caching (sandbox caches GET responses without `no-store` / `private` / `no-cache` for 1 hour). Use a unique synthetic marker and remove only your own test rows when deletion is authorized.
-   - If a Worker calls an external API on an unregistered sandbox, stop without retrying (5 blocked outbound calls ban the IP for 24 hours).
-3. **Save a re-runnable check script.** Turn the user's "what counts as done" criteria into a small standalone script in the repo (for example `scripts/check-live.mjs`, accepting the target URL as an argument). It should assert:
-   - Expected HTTP status codes and key response substrings
-   - Dynamic `GET` routes return fresh data (and include `Cache-Control: no-store` where appropriate)
-   - Critical API write-then-read path (or safe smoke test when prod data must not be polluted)
-   Run the script once against the live URL and confirm exit code `0`.
-4. **Check mobile width.** Open or inspect the live URL at a ~375px wide viewport. Confirm there is no horizontal overflow, clipped text, overlapping sticky header, or unreachable submit button.
-5. **Run a pre-share safety & exposure check.** Before the user shares the link widely:
-   - **Secret & token scan:** Inspect built frontend assets, HTML response, public API payloads, and `creek.toml` to confirm no API keys, passwords, or private tokens are exposed.
-   - **Unprotected admin / PII endpoint check:** Probe listing, export, or admin routes (for example `/api/signups`, `/admin`, `/api/export`) without credentials to confirm private user fields (emails, phone numbers, internal notes) are not publicly returned when they should require authentication or be omitted from public responses.
-   - **Query safety & basic input bounds:** Confirm D1 SQL queries use parameterized `.bind()` calls (no string interpolation of user input) and write endpoints enforce basic required-field and payload-length checks.
+- **Focused check** — For “is the button visible on a phone?”, inspect that control in a real browser at the requested width (default 375px). Check overflow, clipping, overlap and reachability. Report what you observed. No script, deployment or unrelated data access.
+- **Smoke** — For any release, check the returned URL with `npx -y creek@latest verify "<URL>" --json`. Include `--contains "<marker>"` for each expected server-rendered marker, one per call. Verify the actual page, including unexpected redirects. A 200 alone cannot prove content. The CLI checks response bytes. Use a browser for client-rendered text, computed styles and interactions.
+- **Functional** — For features and fixes, repeat the baseline and exercise the changed behavior. For a published change include smoke checks. For a local task use the local app. On mobile inspect at 375px or the requested width. When a reusable test belongs in scope, save it in the existing suite or create `scripts/check-live.mjs` accepting a URL. Run it and confirm it fails on a missing marker or wrong response.
+- **Release** — Before first public launch, wide sharing or changes affecting private data, include smoke, functional, mobile and the review below. Deploy-only requests keep their [no-edit and no-write limits](ship.md#deploy-only-requests). Report any coverage gaps.
 
-**Evidence delivered:** `creek verify --json` output, live write-then-read request/response results, path and exit status of the re-runnable check script, mobile viewport check summary, and pre-share safety results (secret scan, unprotected admin/PII endpoint probe, and query/input bounds check).
+## Data and release review
+
+Treat production, PR previews and unknown data as read-only unless scoped writes are explicitly authorized. Inspect existing scripts for side effects. With permission, write a unique synthetic record, read it immediately and reload to confirm persistence and freshness. Remove only your own records when authorized. Otherwise report persistence as unverified.
+
+Review the app's built assets, HTML, config and public responses for exposed credentials or personal details. Check intended permissions for admin and export routes using the project's tests. For a release, report live access control as **unverified** unless the project's approved read-only checks on the deployed URL confirm the expected signed-out behavior. Record the observed status or sign-in redirect, without collecting private data. Local or mocked tests alone cannot confirm live permissions. Confirm parameterized SQL, required fields, input length limits and appropriate cache headers. Never include personal records or credentials in reports.
+
+If required browser access, data permissions or a live URL is missing, state exactly what remains unverified. Never replace a failed check with a weaker one.
+
+**Evidence delivered:** Target and observed results, applicable live checks, test script and exit status if requested, and any gaps.

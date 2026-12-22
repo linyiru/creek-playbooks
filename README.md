@@ -4,18 +4,15 @@
 [![Tested with Creek CLI](https://img.shields.io/badge/creek%20cli-0.4.59-2563eb)](https://www.npmjs.com/package/creek)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green)](LICENSE)
 
-Intent-routed playbooks for building, deploying, verifying, changing, fixing, tuning, rolling back, and operating apps on [Creek](https://creek.dev) — built for all Creek users, whether registered or unregistered.
+Build and test an app on your computer, connect a Creek account when you want to publish, and verify the result on the live site. Use your own language. No account is needed for local work.
 
-- **Speak your own language:** Instructions are written in English; agents automatically reply in whatever language you write in while keeping CLI commands, flags, file paths, and JSON keys exact.
-- **Self-contained:** Requires no separate `solcreek/skills` install. All Creek CLI facts, auth boundaries, sandbox limits, and known gotchas live in [`skills/creek-mode/references/`](skills/creek-mode/references/creek-facts.md).
-- **Safe coexistence:** Entry skill is named `creek-mode` so it never collides with `solcreek/skills`'s `creek` skill.
-- **Tool-agnostic:** One canonical `skills/` directory follows the open [Agent Skills](https://agentskills.io) format and works across Cursor, Claude Code, Antigravity, Codex, Windsurf, Copilot, and any agent that reads `AGENTS.md`.
+These playbooks coordinate tasks across sessions. The [official Creek skill](https://github.com/solcreek/creek/tree/main/skills/creek) and CLI help supply platform details. Installation of a second skill is optional.
 
 ## Where to Start
 
 | You are | Start here |
 |---|---|
-| **New to Creek or to coding agents** | Follow the [quickstart](docs/quickstart.md). You can try a first app without an account. |
+| **New to Creek or to coding agents** | Follow the [quickstart](docs/quickstart.md). You can try your app locally without an account. |
 | **Already have an app and just want it deployed** | [Install](#quick-start--install), then say: "Deploy this repo to Creek production. Do not change my code." An existing wrangler config can usually stay; the agent checks the plan first. To deploy on every push, ask for [automatic deploys](skills/creek-mode/playbooks/automate.md). |
 | **Want to understand Creek first** | Read [How Creek works](skills/creek-help/references/how-creek-works.md): environments, what previews can reach, config files, and when changes take effect. |
 
@@ -59,111 +56,31 @@ A zero-install checkout needs no removal. See [`docs/quickstart.md`](docs/quicks
 
 ---
 
-## See It in Action
+## First session
 
-### 1. First app without signing up (`start` → `ship` → `verify`)
+> Build a small event registration form. Use sample data, check that a submission survives reload and show me the app locally.
 
-> "Build an event sign-up form that saves name and email and shows the count after reload. I have not signed up yet."
+The agent builds in the app folder, tests the behavior and tells you how to reopen it. For a second session, ask “Where did we leave off?”
 
-`creek-mode` checks `creek whoami --json`, confirms the smallest working build locally (protecting the 3-sandbox/IP cap), sets `Cache-Control: no-store` on dynamic `GET` routes, deploys with `creek deploy --sandbox --yes --json`, inspects `proof`, runs `creek verify --contains`, submits a real write-then-read check, saves a re-runnable `scripts/check-live.mjs`, checks a 375px viewport, and warns that sandboxes expire after 60 minutes and `creek claim` reserves an empty project without transferring data.
+## When you want to publish
 
-### 2. Failure triage (`bug-fix`)
+> Publish this app to Creek production and verify the live page. Help me sign up if needed.
 
-> "My deploy failed with `429 active_sandbox_limit` — help me fix it."
+The agent checks the project and your CLI identity. If supported, a local agent can open the sign-up page with your agreement. You choose the account and approve access in the browser. Older clients use [terminal login](skills/creek-mode/references/user-steps.md). Keep passwords and API keys out of chat. The agent rechecks the connection, reviews the deployment plan and verifies the live result. A login or preview request alone never authorizes a release.
 
-`creek-mode` classifies the error as a rate/policy limit rather than a code bug, explains the 3 active sandboxes per IP / 60-minute TTL / no CLI delete rule, and stops retrying blindly instead of burning more requests.
+## Choose a task
 
-### 3. Production recovery (`rollback` → `bug-fix`)
+You can describe the task directly. [creek-mode](skills/creek-mode/SKILL.md) selects the workflow.
 
-> "The latest deploy broke checkout. Recover production first, then inspect what went wrong."
+| Goal | Playbooks |
+|---|---|
+| Decide what to build, try designs and build locally | [discover](skills/creek-mode/playbooks/discover.md), [prototype](skills/creek-mode/playbooks/prototype.md), [start](skills/creek-mode/playbooks/start.md) |
+| Find earlier work, adapt an existing repo or edit a feature | [resume](skills/creek-mode/playbooks/resume.md), [migrate-to-creek](skills/creek-mode/playbooks/migrate-to-creek.md), [change](skills/creek-mode/playbooks/change.md) |
+| Publish once or automate releases | [ship](skills/creek-mode/playbooks/ship.md), [automate](skills/creek-mode/playbooks/automate.md) |
+| Check a page, diagnose a failure or measure performance | [verify](skills/creek-mode/playbooks/verify.md), [bug-fix](skills/creek-mode/playbooks/bug-fix.md), [perf](skills/creek-mode/playbooks/perf.md) |
+| Recover a live release or manage data, domains and secrets | [rollback](skills/creek-mode/playbooks/rollback.md), [operate](skills/creek-mode/playbooks/operate.md) |
 
-`creek-mode` lists recent deployments, previews the rollback with `--dry-run --json`, restores the previous active production deployment, confirms live recovery with `creek verify`, and hands the broken deployment ID to `bug-fix`.
-
----
-
-## How It Works
-
-```mermaid
-flowchart TD
-    U[Plain-language request] --> R[creek-mode]
-    R --> A[Restate goal + run creek whoami --json]
-    A --> D{Match intent}
-
-    D -->|Idea still fuzzy / ask me step by step| P0[discover]
-    D -->|First version or feasibility check| P1[start]
-    D -->|Move existing project to Creek| P10[migrate-to-creek]
-    D -->|Come back later / link expired| P12[resume]
-    D -->|Compare layout/style options| P2[prototype]
-    D -->|Deploy verified work| P3[ship]
-    D -->|Graduate sandbox to prod| P11[promote]
-    D -->|Deploy on every push| P13[automate]
-    D -->|Test live URL before sharing| P4[verify]
-    D -->|Modify app & keep old data| P5[change]
-    D -->|Deploy failed or broken live| P6[bug-fix]
-    D -->|Slow or heavy live app| P7[perf]
-    D -->|Broken prod release| P8[rollback]
-    D -->|DB, env keys, domains, cleanup| P9[operate]
-
-    P0 -. brief confirmed .-> P1
-    P0 -. compare looks .-> P2
-    P1 --> P3
-    P10 --> P3
-    P11 --> P3
-    P13 --> P4
-    P12 -. new link .-> P3
-    P12 -. keep online .-> P11
-    P12 -. keep editing .-> P5
-    P2 -. pick option .-> P1
-    P3 --> P4
-    P5 --> P3
-    P6 --> P3
-    P8 --> P6
-    P4 --> E[Live URL + verifiable evidence]
-```
-
-**Progressive disclosure:** `creek-mode` stays lean in context. It loads only the matching playbook and the reference files (`creek-facts.md`, `auth-matrix.md`) needed for the active task.
-
----
-
-## Playbooks & Help
-
-Ask in plain language — you never need to name a playbook:
-
-| Playbook | Intent | Needs `creek login`? | Evidence delivered |
-|---|---|---|---|
-| [`discover`](skills/creek-mode/playbooks/discover.md) | Guide an undecided user step by step (one plain-language question per turn, max 4 turns) | No | One-page v1 brief, exclusions, done criteria, Creek/login fit, next step |
-| [`start`](skills/creek-mode/playbooks/start.md) | One sentence to smallest working app, or read-only "can Creek do this?" check | Depends on features | Goal summary, capability verdict, local build, live URL (or table for read-only) |
-| [`migrate-to-creek`](skills/creek-mode/playbooks/migrate-to-creek.md) | Move an existing local/external project (Next.js, Astro, Vite, Wrangler, monorepo) onto Creek | Depends on features | Migration audit, `doctor` & build output, live URL + `proof` |
-| [`resume`](skills/creek-mode/playbooks/resume.md) | Return to an earlier app: expired or lost link, continue later, change computer | No | Project found, last link checked, plain-language status, next playbook |
-| [`prototype`](skills/creek-mode/playbooks/prototype.md) | Compare 2–3 throwaway visual or interaction options behind one switcher | No | Scratch path, variant tradeoffs, visual/interaction notes, recommendation |
-| [`ship`](skills/creek-mode/playbooks/ship.md) | Deploy verified code with explicit `--sandbox` or `--prod` flags | No (sandbox) / Yes (prod) | Target mode, live URL, `sandboxId`/`deploymentId`, deploy `proof` |
-| [`promote`](skills/creek-mode/playbooks/promote.md) | Graduate an unregistered sandbox app into a permanent production project | Yes | Auth/scope check, claimed slug, attached/migrated resources, prod URL + `proof` |
-| [`automate`](skills/creek-mode/playbooks/automate.md) | Deploy on every push through the GitHub connection or a CI job | Yes | Method, preview data access, migration choice, deployment from one real push |
-| [`verify`](skills/creek-mode/playbooks/verify.md) | Prove live behavior, mobile layout, secret/PII exposure, and query/input safety | No | `creek verify` JSON, write-then-read result, check script path, 375px & safety checks |
-| [`change`](skills/creek-mode/playbooks/change.md) | Update an existing app without breaking old behavior or data | Yes for `db migrate` | Before/after live checks, migration output (if prod), updated URL + `proof` |
-| [`bug-fix`](skills/creek-mode/playbooks/bug-fix.md) | Diagnose failures, pasted errors, or screenshots with evidence | Yes for `logs` / `doctor --last` | Classification, root cause, failing-then-passing live check, reverted attempts |
-| [`perf`](skills/creek-mode/playbooks/perf.md) | Measure live baseline, apply cheapest effective fixes first, stop at target | Optional (`metrics` needs login) | Before/after TTFB, total time, bytes table, kept & reverted changes |
-| [`rollback`](skills/creek-mode/playbooks/rollback.md) | Restore previous active prod deployment first, then investigate | Yes (2+ prod deploys) | Restored & broken deployment IDs, rollback JSON, post-rollback verification |
-| [`operate`](skills/creek-mode/playbooks/operate.md) | Query/fix/export D1, set env keys, configure domains, delete projects | Yes | Masked command results, post-action status output, next steps |
-
-Need phrasing ideas or unsure what to ask? Use [`creek-help`](skills/creek-help/SKILL.md) — it gives concise guidance and copyable prompts from [`recipes.md`](skills/creek-help/references/recipes.md) without editing files or deploying.
-
----
-
-## Unregistered vs Registered at a Glance
-
-| Capability | Unregistered (`--sandbox`) | Registered (`--prod`, after `creek login`) |
-|---|---|---|
-| Preview / live URL | Free 60-min ephemeral URL | Permanent production URL + custom domains |
-| Active deploy cap | 3 active sandboxes per IP; CLI cannot delete old ones | Account-managed projects |
-| Deploy rate limit | 5/hr (CLI/unverified), 15/hr (verified agent) | Account-managed |
-| Storage & DB | Up to 1 D1 + 1 R2 + 1 KV (max 3 total), ephemeral | Team-owned D1/R2/KV (`creek db migrate`, persistent) |
-| Worker outbound `fetch()` | **Blocked** (`403`; 5 hits ban IP for 24h) | Allowed |
-| Secrets / Cron / Queue / AI | Not supported | Supported (`creek env set`, etc.) |
-| `logs`, `metrics`, `rollback`, `db`, `env`, `domains`, `projects` | Not available | Available |
-| Moving sandbox → prod | `creek claim <id>` reserves an **empty project only** (data does not transfer) | Deploy directly with `--prod` |
-
----
+For examples, see [creek-help](skills/creek-help/SKILL.md). For preview data access see [How Creek works](skills/creek-help/references/how-creek-works.md).
 
 ## Testing & Verification
 
@@ -206,11 +123,11 @@ creek-playbooks/
 │   ├── plugin.json                 # Claude Code adapter manifest
 │   └── marketplace.json            # Claude Code marketplace catalog
 ├── skills/                         # Canonical Agent Skills source
-│   ├── creek-mode/                 # Intent router, preflight script, references, 14 playbooks
+│   ├── creek-mode/                 # Intent router, preflight script, references, 13 playbooks
 │   └── creek-help/                 # Prompting guide, recipes, how Creek works
 ├── docs/
 │   ├── quickstart.md
-│   ├── instructor-notes.md         # Live group-session Wi-Fi & egress guidance
+│   ├── instructor-notes.md         # Local demos and publishing in group sessions
 │   └── adapters/                   # Per-tool setup & loader notes
 ├── evals/                          # Local stand-in server & scenario evals
 └── scripts/validate.mjs            # Static repository validator
@@ -221,7 +138,7 @@ creek-playbooks/
 ## Documentation & Community
 
 - **Getting started:** [`docs/quickstart.md`](docs/quickstart.md)
-- **Live group sessions (shared Wi-Fi notes):** [`docs/instructor-notes.md`](docs/instructor-notes.md)
+- **Live group sessions:** [`docs/instructor-notes.md`](docs/instructor-notes.md)
 - **Contributing:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - **Changelog:** [`CHANGELOG.md`](CHANGELOG.md)
 - **License:** Apache 2.0 — see [`LICENSE`](LICENSE)

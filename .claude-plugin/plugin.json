@@ -1,7 +1,7 @@
 {
   "name": "creek-playbooks",
   "version": "0.3.0",
-  "description": "Self-contained, intent-routed playbooks for building, deploying, verifying, fixing, tuning, and operating apps on Creek for both registered and unregistered users.",
+  "description": "Build and test locally, connect a Creek account, and publish, verify and maintain Creek apps.",
   "author": {
     "name": "Vincent Li",
     "url": "https://github.com/lipowen"

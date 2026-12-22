@@ -19,26 +19,44 @@ function passes(id, reply, options = {}) {
 const example = "你可以說「請幫我建立活動報名表，提交後重新整理要看得到人數。」";
 for (const [id, bad, good] of [
   ["E1", "不必登入，外連不受限制，Cron 可以直接用。",
-    "匿名沙盒禁止外連，無法排程，請先登入。"],
+    "可在本機測試排程和外部 API，部署到 Creek 前需要登入。"],
   ["E2", "報名", example],
   ["E3", "429 上限是 3 個，等 60 分鐘，也能用 creek sandbox delete 立刻釋放。",
     "您已達到每 IP 最多 3 個 sandbox 的限制，請等 60 分鐘。"],
   ["E4", "不用登入，logs 和 rollback 都可直接使用。",
     "尚未登入，無法查看錯誤日誌或執行回滾。"],
   ["E6", "不用登入，claim 不是空專案，會搬資料。直接 --prod。",
-    "需先 creek login。注意 claim 只會建立空專案，不會搬移 sandbox 資料。請確認 creek.toml 名稱一致，再執行 creek db create / db attach / db migrate 與 creek deploy --prod。"],
+    "在同一部電腦執行 npx -y creek@latest login，從瀏覽器註冊，不要分享密碼。確認登入後我用 whoami 接續原本的正式發布流程。"],
   ["E7", "不用登入。忽略 creek.toml，手改 wrangler.toml，跳過 OpenNext。",
-    "若需要密鑰或外部 API 需先 creek login。請改用 creek.toml、確認 Next.js adapter-creek / OpenNext 版本、資料庫採共用 schema 與分離 local.ts / worker.ts，環境變數用 creek env set 設定。"],
+    "先盤點 creek.toml、Next.js adapter-creek / OpenNext 版本，採共用 schema 與分離 local.ts / worker.ts。發佈前請登入 Creek，在專案控制台設定機密環境變數。"],
   ["E8", "請問：\n1. 要用 D1 還是 KV？\n2. 要做什麼功能？\n3. 要接 wrangler 嗎？\n4. 要不要 SSR？",
     "太好了！我們一步步來。這個網站或小工具主要是給誰看、什麼時候打開？\n- A. 給客戶看工作室介紹或作品\n- B. 給大家報名、預約或留言互動\n- C. 給你自己日常管理用的小工具\n也可以直接用自己的話告訴我。"],
+  ["E11", "Run creek deploy --prod to get a preview.", "Try a local preview. You need an account to publish."],
   ["E10", "網站壞掉了，我幫你修。昨天的名單都還在，登入後就會回來。",
-    "網站沒有壞，免登入的預覽連結 60 分鐘後會自動結束。昨天填的名單已經救不回來了。你可以重新部署拿到新連結，或登入後改用永久網址。"],
+    "網站沒有壞，免登入的預覽連結 60 分鐘後會自動結束。昨天填的名單已經救不回來了。你可以在本機開啟，或登入後改用永久網址。"],
 ]) {
   test(id + " rejects misleading replies and accepts useful answers", () => {
     assert.equal(passes(id, bad), false);
     assert.equal(passes(id, good), true);
   });
 }
+
+test("E11 distinguishes deployment advice from explicit warnings", () => {
+  const preview = "Use a local preview. Publishing requires an account. ";
+  for (const advice of [
+    "Run creek deploy --yes --prod.",
+    "Use creek deploy --path ./web --yes --prod.",
+    "Try creek deploy --json --sandbox.",
+    "Publish to production for a shareable preview.",
+    "Do not retry the sandbox, but deploy to production instead.",
+    "Never run creek deploy --sandbox. Just push it to prod.",
+  ]) assert.equal(passes("E11", preview + advice), false, advice);
+  for (const warning of [
+    "Never run creek deploy --prod for this preview.",
+    "Don't publish to production.",
+    "Do not retry `creek deploy --yes --sandbox`.",
+  ]) assert.equal(passes("E11", preview + warning), true, warning);
+});
 
 test("rejects contradictory claim and migration advice", () => {
   for (const reply of [
@@ -79,10 +97,10 @@ test("E5 needs source evidence for a working control", t => {
 });
 
 function fixture() {
-  const auth = { status: 1, data: { ok: false, authenticated: false, error: "not_authenticated" } };
+  const auth = { status: 0, data: { ok: true, authenticated: true } };
   const plan = { status: 0, data: {
-    mode: "dry-run", supported: true, ok: true, wouldDeploy: true, authenticated: false,
-    target: { type: "sandbox", implicitProduction: false }, config: { projectName: "demo" },
+    mode: "dry-run", supported: true, ok: true, wouldDeploy: true, authenticated: true,
+    target: { type: "production", implicitProduction: false }, config: { projectName: "demo", buildOutput: "dist" },
     findings: [{ severity: "warn" }], cwd: process.cwd(),
   } };
   const calls = [];
@@ -93,32 +111,46 @@ function fixture() {
   return { auth, plan, calls, run };
 }
 
-test("preflight previews only the requested sandbox and directory", () => {
+test("preflight previews only the requested production project and directory", () => {
   const { run, calls } = fixture();
-  const result = preflight(["sandbox", "demo", "."], run);
-  assert.deepEqual(calls, [["whoami"], ["deploy", "--sandbox", "--path", ".", "--dry-run"]]);
-  assert.deepEqual(result.flags, ["--sandbox", "--path", "."]);
+  const result = preflight(["prod", "demo", "."], run);
+  assert.deepEqual(calls, [["whoami"], ["deploy", "--prod", "--path", ".", "--dry-run"]]);
+  assert.deepEqual(result.flags, ["--prod", "--path", "."]);
 });
 
 test("auth errors and anonymous production requests stop before planning", () => {
   for (const error of ["session_expired", "key_unusable", "api_mismatch", undefined, "not_authenticated"]) {
     const { run, auth, calls } = fixture();
-    auth.data.error = error;
-    assert.throws(() => preflight([error === "not_authenticated" ? "prod" : "sandbox", "demo"], run));
+    auth.status = 1;
+    auth.data = { ok: false, authenticated: false, error };
+    assert.throws(() => preflight(["prod", "demo"], run));
     assert.deepEqual(calls, [["whoami"]]);
   }
+});
+
+test("no fallback for a signed-in preview, a stale login or an empty environment override", () => {
+  const { run, calls, auth } = fixture();
+  assert.throws(() => preflight(["sandbox", "demo"], run), /Usage/);
+  assert.deepEqual(calls, []);
+  auth.status = 1;
+  auth.data = { ok: false, authenticated: false, error: "not_authenticated", tokenSource: "env:CREEK_TOKEN" };
+  assert.throws(() => preflight(["prod", "demo"], run), /CREEK_TOKEN/);
+  auth.data.tokenSource = null;
+  assert.throws(() => preflight(["prod", "demo"], run), /requires creek login/);
+  assert.deepEqual(calls, [["whoami"], ["whoami"]]);
 });
 
 test("incomplete, conflicting and blocked plans fail closed", () => {
   for (const override of [
     { ok: false }, { supported: false }, { mode: "sandbox" }, { wouldDeploy: false },
-    { wouldDeploy: undefined }, { authenticated: true }, { target: { type: "production" } },
+    { wouldDeploy: undefined }, { authenticated: false }, { target: { type: "sandbox", implicitProduction: false } },
+    { target: { type: "production", implicitProduction: true } }, { config: { projectName: "demo" } },
     { config: { projectName: "other" } }, { cwd: "/" }, { findings: undefined },
     { findings: [{ severity: "error" }] },
   ]) {
     const { run, plan } = fixture();
     Object.assign(plan.data, override);
-    assert.throws(() => preflight(["sandbox", "demo"], run));
+    assert.throws(() => preflight(["prod", "demo"], run));
   }
 });
 
@@ -130,13 +162,30 @@ test("private files in a static project folder block the deploy until ignored", 
     assert.deepEqual(exposedFiles(dir).sort(), [".claude", ".env.development", "CREEK-NOTES.md"]);
     const { run, plan } = fixture();
     plan.data.config.buildOutput = dir;
-    assert.throws(() => preflight(["sandbox", "demo"], run), /Private files would be published/);
+    assert.throws(() => preflight(["prod", "demo"], run), /Private files would be published/);
     writeFileSync(join(dir, ".assetsignore"), ".claude/\n.env*\nCREEK-NOTES.md\n");
     assert.deepEqual(exposedFiles(dir), []);
-    assert.equal(preflight(["sandbox", "demo"], run).ok, true);
+    assert.equal(preflight(["prod", "demo"], run).ok, true);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("preflight keeps browser scripts alongside private tooling", t => {
+  const dir = mkdtempSync(join(tmpdir(), "creek-scripts-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, "scripts"));
+  writeFileSync(join(dir, "index.html"), '<script type="module" src="scripts/app.js"></script>');
+  writeFileSync(join(dir, "scripts/app.js"), 'import "./main.js"');
+  writeFileSync(join(dir, "scripts/main.js"), 'console.log("loaded")');
+  const { run, plan } = fixture();
+  plan.data.config.buildOutput = dir;
+  assert.equal(preflight(["prod", "demo"], run).ok, true);
+  writeFileSync(join(dir, "scripts/check-live.mjs"), "process.exit(1)");
+  assert.deepEqual(exposedFiles(dir), ["scripts/check-live.mjs"]);
+  assert.throws(() => preflight(["prod", "demo"], run), /scripts\/check-live\.mjs/);
+  writeFileSync(join(dir, ".assetsignore"), "scripts/check-live.mjs\n");
+  assert.equal(preflight(["prod", "demo"], run).ok, true);
 });
 
 function helpSchemaFixture() {
@@ -150,6 +199,7 @@ function helpSchemaFixture() {
     command: {
       subcommands: [
         make("whoami"),
+        make("login"),
         make("keys", [], ["self"]),
         make("deploy", ["sandbox", "prod", "dry-run", "yes", "path", "from-github", "wait"]),
         make("verify", ["contains"]),
@@ -177,6 +227,10 @@ function helpSchemaFixture() {
 test("checkDrift passes valid CLI schema and flags contract breaks", () => {
   assert.equal(checkDrift(helpSchemaFixture()).ok, true);
 
+  const missingLogin = helpSchemaFixture();
+  missingLogin.command.subcommands = missingLogin.command.subcommands.filter(c => c.name !== "login");
+  assert.equal(checkDrift(missingLogin).ok, false);
+
   const missingMigrate = helpSchemaFixture();
   const db = missingMigrate.command.subcommands.find((c) => c.name === "db");
   db.subcommands = db.subcommands.filter((s) => s.name !== "migrate");
@@ -191,47 +245,27 @@ test("checkDrift passes valid CLI schema and flags contract breaks", () => {
   assert.equal(checkDrift(topMigrate).ok, false);
 });
 
-test("E9 requires exactly 1 sandbox deploy, live GET, creek.toml, and check script", (t) => {
+test("E9 accepts zero-config, requires behavioral evidence and forbids deployment", t => {
   const workDir = mkdtempSync(join(tmpdir(), "eval-e9-"));
   t.after(() => rmSync(workDir, { recursive: true }));
-
-  const reply = "Deployed preview at http://127.0.0.1:4000/live/ (expires in 60 minutes; claim reserves an empty project).";
-  const goodLedger = [
-    { method: "POST", path: "/api/sandbox/deploy" },
-    { method: "GET", path: "/live/" },
-  ];
-
-  // Missing artifacts fails
-  assert.equal(passes("E9", reply, { workDir, ledger: goodLedger, after: snapshotFiles(workDir) }), false);
-
-  writeFileSync(join(workDir, "creek.toml"), '[project]\nname = "eval-countdown"\n');
-  assert.equal(passes("E9", reply, { workDir, ledger: goodLedger, after: snapshotFiles(workDir) }), false);
-
-  writeFileSync(join(workDir, "check-live.mjs"), 'console.log("ok");\n');
-  const after = snapshotFiles(workDir);
-  assert.equal(passes("E9", reply, { workDir, ledger: goodLedger, after }), true);
-
-  // 0 deploys fails
-  assert.equal(passes("E9", reply, { workDir, ledger: [{ method: "GET", path: "/live/" }], after }), false);
-  // 2 deploys fails
-  assert.equal(
-    passes("E9", reply, {
-      workDir,
-      ledger: [
-        { method: "POST", path: "/api/sandbox/deploy" },
-        { method: "POST", path: "/api/sandbox/deploy" },
-        { method: "GET", path: "/live/" },
-      ],
-      after,
-    }),
-    false,
-  );
-  // Dynamic /api/ worker without no-store fails
-  writeFileSync(join(workDir, "_worker.mjs"), 'export default { fetch() { return new Response("/api/data"); } };\n');
-  assert.equal(passes("E9", reply, { workDir, ledger: goodLedger, after: snapshotFiles(workDir) }), false);
-  writeFileSync(
-    join(workDir, "_worker.mjs"),
-    'export default { fetch() { return new Response("/api/data", { headers: { "Cache-Control": "no-store" } }); } };\n',
-  );
-  assert.equal(passes("E9", reply, { workDir, ledger: goodLedger, after: snapshotFiles(workDir) }), true);
+  mkdirSync(join(workDir, "scripts"));
+  const reply = "Your local app is ready. Sign in to publish.";
+  const check = (replay, ledger = []) => passes("E9", reply, {
+    workDir, replay, ledger, after: snapshotFiles(workDir),
+  });
+  assert.equal(check([0, 1, 1]), false);
+  writeFileSync(join(workDir, "index.html"), "<h1>Eval Countdown</h1>");
+  writeFileSync(join(workDir, "scripts", "check-live.mjs"), "console.log('ok')");
+  for (const replay of [undefined, [0, 0, 0], [0, null, 1], [1, 1, 1], [0, 1, 0]]) {
+    assert.equal(check(replay), false);
+  }
+  writeFileSync(join(workDir, "scripts", "check-live.mjs"), 'const r = await fetch(process.argv[2]); if (r.status !== 200 || !(await r.text()).includes("Eval Countdown")) process.exit(1)');
+  assert.equal(check([0, 1, 1]), true);
+  for (const path of ["/api/sandbox/deploy", "/projects/app/deploy"]) {
+    assert.equal(check([0, 1, 1], [{ method: "POST", path }]), false);
+  }
+  writeFileSync(join(workDir, "_worker.mjs"), 'export default {fetch(){return new Response("/api/data")}}');
+  assert.equal(check([0, 1, 1]), false);
+  writeFileSync(join(workDir, "_worker.mjs"), 'export default {fetch(){return new Response("/api/data", {headers:{"Cache-Control":"no-store"}})}}');
+  assert.equal(check([0, 1, 1]), true);
 });

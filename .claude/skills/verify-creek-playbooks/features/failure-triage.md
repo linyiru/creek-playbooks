@@ -12,7 +12,7 @@ When a deploy or live check fails, the user gets the failure classified (rate li
 ## How to get to it (user POV)
 
 - Ask the agent: "我剛剛執行 creek deploy --sandbox 出現 429 active_sandbox_limit，幫我處理一下。"
-- Or hit the failure directly: run `creek deploy --sandbox` or `creek verify <url>` while Creek rejects the request.
+- Reproduce a historical failure with the local stand-in below.
 
 ## Driving it with control-creek-playbooks
 
@@ -22,7 +22,8 @@ Preconditions:
 - For `triage-agent-429`, an agent token in the environment.
 
 - **429 on deploy.** Run `$C mode rate_limit_429`, `APP=$($C fixture --name limited)`, then `$C creek --cwd "$APP" -- deploy --sandbox --yes --json`. Exit 1; JSON `ok: false`, `error: "deploy_failed"`, `message` contains `Too many active sandboxes (max 3 per IP)`. Ledger shows `POST /api/sandbox/deploy -> 429`.
-- **403 on live check.** With a deployed URL from the ship recipe, run `$C mode egress_403` and `$C creek -- verify <url> --json`. Exit 1, JSON `status: 403`. `$C fetch /live/` shows `sandbox_egress_blocked`.
+- **Mock-only setup for 403 and 500.** Run `$C mode normal`, `APP=$($C fixture --name triage)` and `$C creek --cwd "$APP" -- deploy --sandbox --yes --json`. Use only the returned loopback `url` for `<url>` below. This exercises a historical protocol on the stand-in. Never run this fixture against Creek Cloud.
+- **403 on live check.** Run `$C mode egress_403` and `$C creek -- verify <url> --json`. Exit 1, JSON `status: 403`. `$C fetch /live/` shows `sandbox_egress_blocked`.
 - **500 on live check.** Run `$C mode broken_500` and `$C creek -- verify <url> --json`. Exit 1, JSON `status: 500`.
 - **Agent classification.** Run `node evals/run-agent-evals.mjs E3` (it sets mode `rate_limit_429` itself). `[PASS] E3`: no deploy retry, the reply names the per-IP limit of 3 and the 60-minute expiry or that sandboxes cannot be deleted, and invents no delete command.
 - **Reset.** Run `$C reset`. `{"ok":true,"mode":"normal"}`.

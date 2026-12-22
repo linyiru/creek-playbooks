@@ -9,27 +9,29 @@ Copy any prompt below, swap in your details, and send it to your agent. You do n
 ## Build a first version (`start`)
 
 - **Check feasibility first (no files created):**
-  > Can Creek run a daily reminder app that sends emails through an external API? Tell me whether it works unregistered or needs `creek login`. Do not build anything yet.
+  > Can Creek run a daily reminder app that sends emails through an external API? Tell me what I can test locally and what I need to publish. Do not build anything yet.
 - **Landing page:**
   > Build a clean landing page for a neighborhood ceramic studio with workshop dates, pricing, and a contact email. Deploy it to Creek and verify it loads on mobile.
 - **Sign-up form (persisted):**
-  > Build an event sign-up form that saves name, email, and dietary notes in a database and shows the count of registered guests. Deploy it and verify a real submission survives reload. I am fine starting unregistered if it works.
+  > Build an event sign-up form that saves name, email, and dietary notes in a database and shows the count of registered guests. Verify locally with a sample submission, then explain how to publish.
 - **Voting wall:**
   > Build a live question wall where visitors can post a short question and upvote existing ones, sorted by votes. Deploy it and confirm a new post and upvote persist after refreshing.
 - **Interactive tool:**
   > Build a simple split-bill calculator with tip percentage and rounding options that runs entirely in the browser. Deploy it and verify the calculation UI loads on mobile.
 - **Portfolio / link hub:**
   > Build a minimalist personal portfolio page with 4 project cards, short bios, and social links. Deploy it and check there are no horizontal scrollbars on a 375px screen.
-- **Image / file sharing gallery (unregistered OK — 1 D1 + 1 R2):**
-  > Build a small event photo wall where visitors can upload an image and browse recent photos. Keep it within 1 D1 and 1 R2 so it works on an unregistered preview, verify upload-then-read live, and warn me that sandbox files expire in 60 minutes.
-- **Shortlink generator with click counter (unregistered OK — 1 KV or 1 D1):**
-  > Build a shortlink creator that maps a custom slug to a URL, redirects visitors, and tracks click counts. Deploy it to Creek, test redirect and counter increments with `Cache-Control: no-store`, and save a check script.
-- **Webhook receiver & inspector board (unregistered OK — 1 D1, inbound only):**
-  > Build a webhook receiver endpoint (`POST /api/hook`) that stores incoming headers and JSON bodies in D1 and displays the latest 20 events on a page. Since it only receives inbound requests, confirm it works unregistered without outbound Worker calls.
+- **Image gallery**
+  > Build an event photo wall with example images. Test uploads locally and plan persistent storage on Creek.
+- **Short links**
+  > Build a link shortener, test redirects and click counts locally and save a check script.
+- **Realtime**
+  > Build a shared voting wall. Check Creek's realtime support and show a vote updating in two browser windows without reload.
+- **Webhook receiver**
+  > Build a local webhook receiver. Use synthetic events, keep the viewer private and omit sensitive headers.
 - **Password-protected admin view (avoids exposing personal data):**
   > Build an RSVP form with a separate `/admin` view protected by a password check (reading the password from an env var in production, never hard-coded in client HTML or JS). Verify that unauthenticated requests to the guest list API cannot read private emails.
 - **External LLM / third-party API helper (requires `creek login` + `creek env set`):**
-  > Build an internal copy-drafting tool that calls an external LLM API from the server using an API key stored via `creek env set`. Tell me upfront that it requires `creek login` and a production deploy because anonymous sandboxes block outbound Worker calls.
+  > Build an internal copy-drafting tool that calls an external LLM API from the server using an API key I enter in the dashboard. Tell me upfront that it requires `creek login` and a production deploy.
 - **Scheduled Cron / Queue job (requires `creek login`):**
   > Add a scheduled Cron trigger that cleans up expired records every 6 hours and a Queue consumer for background processing. Confirm upfront that Cron and Queue require `creek login` and production deployment.
 - **Monorepo subproject deploy (`--path`):**
@@ -49,13 +51,13 @@ Copy any prompt below, swap in your details, and send it to your agent. You do n
 
 - > I already have a local Next.js + SQLite app with a `.env` file and want to move it to Creek. Audit the framework version, config, database adapter, env keys, and login requirements first before editing any files.
 
-## Graduate from sandbox to production (`promote`)
+## Publish a first project (`ship`)
 
-- > I liked the sign-up app in my anonymous sandbox and just signed in with `creek login`. Claim the project name, align `creek.toml`, provision and migrate a persistent D1 database, deploy to production, and verify the permanent URL.
+- > My local RSVP form is ready. Help me create a Creek account, check database setup and deploy it to production. Keep credentials out of chat and verify the live form with a synthetic entry.
 
 ## Deploy & verify (`ship` / `verify`)
 
-- > Check my login state, dry-run the deploy, ship this app to Creek, and report the live URL with its deploy proof.
+- > Check my login state, dry-run the deploy, publish this app to production, and report the live URL with its deploy proof.
 - > Just deploy this repo to production. Do not change my code or add files. Give me the URL, the deployment ID, and the check result.
 - > Verify my deployed URL end to end: check expected headings, run a real write-then-read on the API, save a re-runnable check script, check mobile width, and make sure no secrets or private data leak before I share the link.
 

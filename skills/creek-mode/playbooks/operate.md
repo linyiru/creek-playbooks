@@ -4,7 +4,7 @@
 
 ## Prerequisites
 
-**All commands in this playbook require `creek login`.** Start by running `npx -y creek@latest whoami --json`. If the user is unregistered, stop, explain that `db`, `env`, `domains`, and `projects` are unavailable without login, and give the [sign-in steps](../references/user-steps.md) (and remind them that anonymous sandboxes do not keep data across `creek claim`).
+**All cloud commands require `creek login`.** Check the [active identity](../references/auth-matrix.md), intended project and permissions first. Use the [sign-in steps](../references/user-steps.md) when needed.
 
 ## Workflows
 
@@ -52,10 +52,11 @@
 ### D. Delete a project (irreversible)
 1. Confirm the exact project slug with `npx -y creek@latest projects list --json`.
 2. **Pause and ask explicit user confirmation** naming the exact slug before deleting.
-3. Execute:
+3. Explain that team-owned D1, R2 and KV resources survive project deletion. Leave them alone by default. For separately authorized cleanup, check each named resource for other consumers and detach it **before** deleting the project. For D1 use `creek db detach <name> --from <slug> --as <BINDING> --yes --json`. Stop on any unexpected result.
+4. Delete the confirmed project and verify its absence with `projects list --json`.
    ```bash
    npx -y creek@latest projects delete <slug> --json
    ```
-4. Explicitly remind the user that deleting a project does **not** delete its team-owned D1, R2, or KV resources. To remove an auto-provisioned or attached resource afterward, detach it first (`creek db detach <name> --from <slug> --as <BINDING> --yes --json`) and then delete it (`creek db delete <name> --yes --json`).
+5. Only after successful project deletion, delete the explicitly approved, unused resources. For D1 use `creek db delete <name> --yes --json`. Verify each result.
 
 **Evidence delivered:** Commands executed and summarized `--json` results (with secret values masked), post-action verification output (`db shell`, `env ls`, `domains ls`, `verify`, or `projects list`), and any required follow-up such as DNS records or running `ship` to pick up new env vars.

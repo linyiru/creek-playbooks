@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Build and test locally first. Require an authenticated, explicit production request for cloud publication. Consolidate first releases into `ship` and resume after browser or terminal sign-in.
+- Match checks to the requested behavior and verify reusable checks against good and broken responses.
+
+
 All notable changes to `creek-playbooks` are documented in this file.
 
 ## Unreleased
@@ -52,7 +58,7 @@ All notable changes to `creek-playbooks` are documented in this file.
 ### Added
 
 - [`discover`](skills/creek-mode/playbooks/discover.md) playbook to guide undecided or non-technical Creek users step by step (one plain-language question per turn, max 4 turns, no engineering jargon) into a v1 brief before handing off to `start` or `prototype`.
-- [`promote`](skills/creek-mode/playbooks/promote.md) playbook to graduate an unregistered sandbox app into a permanent production project (`login` → `doctor --auth --prod` → optional `claim` with empty-project caveat → `db/storage/cache create & attach` → `db migrate` → `env set` → `deploy --prod`).
+- `promote` playbook to graduate an unregistered sandbox app into a permanent production project (`login` → `doctor --auth --prod` → optional `claim` with empty-project caveat → `db/storage/cache create & attach` → `db migrate` → `env set` → `deploy --prod`).
 - [`migrate-to-creek`](skills/creek-mode/playbooks/migrate-to-creek.md) playbook for moving existing local or external projects (Next.js, Astro, Vite, Wrangler, monorepo) onto Creek.
 - Read-only deploy preflight script (`skills/creek-mode/scripts/preflight.mjs`) validating auth state, explicit target, `wouldDeploy: true`, project name, directory, and findings before publishing.
 - Deterministic evaluation and routing suites (`evals/evidence.mjs`, `evals/evidence.test.mjs`, `evals/route-evals.mjs`) plus SDK rollback contract fixtures in `evals/standin-server.mjs` and `evals/standin-self-test.mjs`.
