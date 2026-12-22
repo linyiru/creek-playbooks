@@ -16,7 +16,7 @@ Intent-routed playbooks for building, deploying, verifying, changing, fixing, tu
 | You are | Start here |
 |---|---|
 | **New to Creek or to coding agents** | Follow the [quickstart](docs/quickstart.md). You can try a first app without an account. |
-| **Already have an app and just want it deployed** | [Install](#quick-start--install), then say: "Deploy this repo to Creek production. Do not change my code." Existing wrangler configs work as they are. To deploy on every push, ask for [automatic deploys](skills/creek-mode/playbooks/automate.md). |
+| **Already have an app and just want it deployed** | [Install](#quick-start--install), then say: "Deploy this repo to Creek production. Do not change my code." An existing wrangler config can usually stay; the agent checks the plan first. To deploy on every push, ask for [automatic deploys](skills/creek-mode/playbooks/automate.md). |
 | **Want to understand Creek first** | Read [How Creek works](skills/creek-help/references/how-creek-works.md): environments, what previews can reach, config files, and when changes take effect. |
 
 ---

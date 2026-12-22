@@ -4,7 +4,7 @@
 
 ## Steps
 
-**First rule out a deploy that is still running.** `error: "timeout"` from `creek deploy` means that the CLI stopped waiting, not that the deploy failed. Do not redeploy or change code: follow the timeout step in [`ship.md`](ship.md).
+**First rule out a deploy that is still running.** `error: "timeout"` from a production deploy means that the CLI stopped waiting, not that the deploy failed. Do not redeploy or change code: follow the timeout step in [`ship.md`](ship.md).
 
 **Then rule out an expired preview.** A sandbox URL that returns `410` or shows "Sandbox Expired" has reached its 60-minute limit. Nothing is broken: go to [`resume.md`](resume.md).
 

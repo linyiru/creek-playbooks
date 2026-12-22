@@ -13,6 +13,7 @@
    - If the app needs secrets, server-side outbound calls to external APIs, Cron, Queue, Workers AI, or persistent databases, state upfront that `creek login` and `--prod` are required (anonymous sandboxes block outbound Worker fetches with `403 sandbox_egress_blocked`, and 5 blocked calls ban the IP for 24 hours).
 3. **Map framework and config to Creek.**
    - **The project already has a wrangler config:** Creek reads it directly, so `creek.toml` is not required. Run the [preflight](../scripts/preflight.mjs) first and check that `config.source`, the entry point, and `bindings` are right. If they are, keep the file and deploy.
+     - When the plan shows an empty `buildCommand` (no framework detected), Creek runs no build. If the entry point or static files are generated, run the project's build first and check that the output exists.
      - Vectorize and Hyperdrive bindings are skipped. Durable Objects are not confirmed to work: a dry run that lists one does not prove it. Compare every binding in the wrangler config with the plan, and settle any gap before deploying.
      - Its `database_id` points to a database in the user's own Cloudflare account. Creek uses databases owned by the Creek team, so do not assume that existing data comes along. Plan an export and import, and check row counts, before switching traffic.
      - Add `creek.toml` only when the user wants Creek features that need it, such as `[release] migrations`. It **replaces** the wrangler bindings instead of merging with them, so compare `bindings` in a dry run before and after.

@@ -21,7 +21,7 @@ All notable changes to `creek-playbooks` are documented in this file.
 
 ### Changed
 
-- Projects with a wrangler config can deploy as they are. `migrate-to-creek` no longer requires `creek.toml`, and warns that adding one replaces the existing bindings.
+- Projects with a wrangler config can deploy without `creek.toml`, after building if they need a build. `migrate-to-creek` no longer requires `creek.toml`, and warns that adding one replaces the existing bindings.
 - Final reports start with the link, what to try, when it ends, and a next step. Technical evidence follows.
 - `change` covers small text and color edits and undoing the last edit, and makes a save point first.
 - Secrets are entered in the Creek dashboard by the user, never pasted into chat.

@@ -23,7 +23,7 @@ Verified against `solcreek/creek` `origin/main` commit `8fc7d389` (`@solcreek/cl
 - Sandbox deploys also emit `sameOriginApi`, `sameOriginApiHint`, `ephemeralData: true`, and `ephemeralDataWarning` in JSON output.
 - Production URL JSON also includes `defaultUrl`, `primaryDomain`, and `customDomains` when configured (`@solcreek/cli@0.4.58`).
 - **`--prod` ignores the git branch:** `creek deploy --prod` publishes the current folder to production from any branch (`packages/cli/src/commands/deploy.ts:2821`, `packages/control-plane/src/modules/tenant/scope-guard.ts:157-158`). Branch previews come from the GitHub connection.
-- **Deploy timeout:** The CLI waits 2 minutes by default; `--wait <duration>` accepts up to `60m`. When it runs out it exits `1` with `error: "timeout"` and a `deploymentId` while the server keeps deploying. Continue with `creek deployments wait <id> [--timeout 10m] --json`: exit `0` when live, `1` with `deployment_failed`, `deployment_cancelled`, or `timeout` (`retryable: true`) (`packages/cli/src/commands/deployments.ts`).
+- **Production deploy timeout:** The CLI waits 2 minutes by default; `--wait <duration>` accepts up to `60m`. When it runs out it exits `1` with `error: "timeout"` and a `deploymentId` while the server keeps deploying. Continue with `creek deployments wait <id> [--timeout 10m] --json`: exit `0` when live, `1` with `deployment_failed`, `deployment_cancelled`, or `timeout` (`retryable: true`) (`packages/cli/src/commands/deployments.ts`).
 - Monorepo subprojects can deploy from repo root via `creek deploy --path <subdir>`.
 
 ## Unregistered sandbox hard limits

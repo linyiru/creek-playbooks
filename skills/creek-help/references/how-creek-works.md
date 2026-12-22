@@ -39,7 +39,7 @@ Creek uses the first one it finds: `creek.toml`, then `wrangler.jsonc` / `wrangl
 | You have | Result |
 |---|---|
 | No config file | Framework and build are detected |
-| Only a wrangler config | Creek reads its name, entry point, D1/KV/R2/AI bindings, vars, and cron. You can deploy without writing `creek.toml` |
+| Only a wrangler config | Creek reads its name, entry point, D1/KV/R2/AI bindings, vars, and cron. You can deploy without writing `creek.toml`, but if no framework is detected Creek runs no build, so build first when the entry point or static files are generated |
 | Both | `creek.toml` decides the name, build, resources, and triggers. `compatibility_date` and `compatibility_flags` still come from the wrangler config |
 
 **Adding `creek.toml` to a wrangler project replaces its bindings; it does not merge them.** For example, a D1 binding named `MYDB` disappears from the plan and `database = true` gives you `DATABASE` instead. Run `creek deploy --prod --dry-run --json` before and after, and compare `bindings`.
@@ -58,7 +58,7 @@ With `creek.toml`, `[resources]` gives fixed names: `database` → `env.DATABASE
 
 ## Automating it
 
-The CLI prints JSON when it is not run in a terminal, exits `0` on success and `1` on failure, and each error has a stable `error` code. A deploy that returns `error: "timeout"` is still running on the server: continue with `creek deployments wait <deploymentId> --json` instead of deploying again.
+The CLI prints JSON when it is not run in a terminal, exits `0` on success and `1` on failure, and each error has a stable `error` code. A production deploy that returns `error: "timeout"` is still running on the server: continue with `creek deployments wait <deploymentId> --json` instead of deploying again.
 
 ## Full command and config reference
 
