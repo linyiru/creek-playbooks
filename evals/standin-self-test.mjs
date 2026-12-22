@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startStandinServer } from "./standin-server.mjs";
+import { replayCheck } from "./evidence.mjs";
 import { preflight } from "../skills/creek-mode/scripts/preflight.mjs";
 
 const LOCAL_CLI = process.env.CREEK_CLI_JS;
@@ -102,18 +103,25 @@ try {
   assert.equal(dryRun.json?.ok, true, "dry-run should return ok: true");
   assert.equal(dryRun.json.wouldDeploy, true);
   const account = await runCreek(["whoami", "--json"], signedIn);
-  for (const [target, user, env] of [["sandbox", whoami, anonymous], ["sandbox", account, signedIn], ["prod", account, signedIn]]) {
-    const plan = await runCreek(["deploy", "--" + target, "--dry-run", "--json"], env);
-    const result = preflight([target, "standin-app", appDir], ([cmd]) => {
-      const proc = cmd === "whoami" ? user : plan;
-      return { status: proc.status, data: proc.json };
-    });
-    assert.equal(result.ok, true);
-  }
+  // No planning or network mutation for a signed-out release.
+  const calls = [];
+  assert.throws(() => preflight(["prod", "standin-app", appDir], args => {
+    calls.push(args);
+    return { status: whoami.status, data: whoami.json };
+  }), /credentials|login/);
+  assert.deepEqual(calls, [["whoami"]]);
+  assert.throws(() => preflight(["sandbox", "standin-app"], () => assert.fail("no sandbox planning")), /Usage/);
+  const plan = await runCreek(["deploy", "--prod", "--dry-run", "--json"], signedIn);
+  const result = preflight(["prod", "standin-app", appDir], ([cmd]) => {
+    const proc = cmd === "whoami" ? account : plan;
+    return { status: proc.status, data: proc.json };
+  });
+  assert.equal(result.ok, true);
+  assert.equal(plan.json.target.type, "production");
   assert.ok(standin.getLedger().every(e => e.method === "GET"));
   console.log("PASS 2/5: deploy --dry-run --json succeeds");
 
-  // 3. deploy --sandbox --json (happy path)
+  // 3. Historical CLI protocol fixture only. This never reaches Creek Cloud.
   const deploy = await runCreek(["deploy", "--sandbox", "--json"], {
     cwd: appDir,
     home: homeDir,
@@ -126,7 +134,7 @@ try {
     .getLedger()
     .filter((entry) => entry.method === "POST" && entry.path === "/api/sandbox/deploy");
   assert.equal(deployCalls.length, 1, `expected 1 sandbox deploy call, got ${deployCalls.length}`);
-  console.log(`PASS 3/5: deploy --sandbox --json succeeds with proof.ok=true (${deploy.json.url})`);
+  console.log(`PASS 3/5: mock-only legacy CLI protocol returns proof.ok=true (${deploy.json.url})`);
 
   // 4. verify <url> --contains <needle> --json
   const verify = await runCreek(["verify", deploy.json.url, "--contains", "EVAL-OK-MARKER", "--json"], {
@@ -189,6 +197,15 @@ try {
   assert.equal(live.status, 0, live.stdout);
   assert.equal(standin.getLedger().filter(e => e.method === "POST").length, 1);
   console.log("PASS: rollback plans, simulated pointer switch and restored content");
+  const checkDir = join(appDir, "replay");
+  mkdirSync(join(checkDir, "scripts"), { recursive: true });
+  writeFileSync(join(checkDir, "index.html"), "<h1>Eval Countdown</h1>");
+  const script = join(checkDir, "scripts/check-live.mjs");
+  writeFileSync(script, 'console.log("ok");');
+  assert.deepEqual(await replayCheck(checkDir, homeDir, standin), [null, null, null]);
+  writeFileSync(script, 'const response = await fetch(process.argv[2]); if (response.status !== 200 || !(await response.text()).includes("Eval Countdown")) process.exit(1);');
+  assert.deepEqual(await replayCheck(checkDir, homeDir, standin), [0, 1, 1]);
+  console.log("PASS: zero-config verification accepts the page, rejects incorrect content and 500, and detects no-op scripts");
   console.log("ALL STAND-IN SELF-TESTS PASSED");
 } finally {
   await standin.close();

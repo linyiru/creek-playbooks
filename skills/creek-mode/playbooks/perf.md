@@ -15,8 +15,8 @@
    3. **Do less per request:** Select only needed DB columns, add pagination/limits, compress/resize large images, and narrow SQL scans.
    4. **Defer non-critical work:** Lazy-load below-the-fold media and secondary scripts so initial render stays light.
    5. **Only after 1–4 fall short:** Attempt deeper architectural changes.
-4. **Change one lever at a time and re-measure.** Build locally, deploy via [`ship.md`](ship.md), and repeat the exact same live-URL measurement.
-   - If the metric did **not** measurably improve, **revert that change**.
+4. **Change one lever at a time and re-measure.** Build and measure locally first. Stop before release unless explicitly requested. For an approved release **(Requires `creek login`)**, deploy via [`ship.md`](ship.md), and repeat the exact same live-URL measurement.
+   - If the metric did **not** measurably improve, **revert that change** locally. Confirm the live version separately and report any further release needed.
    - As soon as the target is met, **stop**.
 
 **Evidence delivered:** Before-and-after table of live-URL measurements (`ttfbMs`, total time, bytes downloaded, plus `creek metrics` counts if logged in), exact change(s) kept and why, and any attempted changes reverted for showing no gain.

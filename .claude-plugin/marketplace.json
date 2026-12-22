@@ -1,5 +1,6 @@
 {
   "name": "creek-playbooks",
+  "description": "Creek workflows for local development, account setup and verified releases.",
   "owner": {
     "name": "Vincent Li",
     "url": "https://github.com/lipowen"
@@ -8,7 +9,7 @@
     {
       "name": "creek-playbooks",
       "source": "./",
-      "description": "Self-contained, intent-routed playbooks for building, deploying, verifying, fixing, tuning, and operating apps on Creek for both registered and unregistered users."
+      "description": "Build and test locally, connect a Creek account, and publish, verify and maintain Creek apps."
     }
   ]
 }

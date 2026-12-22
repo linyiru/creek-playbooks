@@ -12,7 +12,6 @@ const EXPECTED_PLAYBOOKS = [
   "resume",
   "prototype",
   "ship",
-  "promote",
   "automate",
   "verify",
   "change",

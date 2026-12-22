@@ -27,7 +27,7 @@ An agent-path claim is not verified by a CLI-path run, or the reverse.
 
 ## Features
 
-- [Ship and verify a first app](./ship-verify.md) covers sandbox deploy, `creek verify`, the live page, and the agent's start → ship → verify path.
+- [Ship and verify a first app](./ship-verify.md) covers local work, the sign-in gate, authenticated plans and replayed verification.
 - [Deploy failure triage](./failure-triage.md) covers the 429 sandbox limit, 403 outbound block and 500 live errors, by CLI and by the bug-fix playbook.
 - [Production rollback and the sign-in gate](./rollback-auth-gate.md) covers listing deployments, rollback dry-run and execution, and refusal when not signed in.
-- [Guidance-only requests](./guidance-intents.md) covers help, discover, feasibility, promote and migrate requests that must answer without files or deploys.
+- [Guidance-only requests](./guidance-intents.md) covers help, discover, feasibility, sign-up and migrate requests that must answer without files or deploys.

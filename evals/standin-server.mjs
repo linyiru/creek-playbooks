@@ -57,11 +57,13 @@ export async function startStandinServer(options = {}) {
   let lastSandboxId = null;
 
   const projects = new Map();
+  let checkPage;
   let baseUrl = "";
   function reset() {
     ledger.length = 0;
     sandboxes.clear();
     projects.clear();
+    checkPage = undefined;
     lastSandboxId = null;
     mode = "normal";
   }
@@ -109,6 +111,13 @@ export async function startStandinServer(options = {}) {
       });
       res.end(JSON.stringify(body));
     };
+
+    if (method === "GET" && checkPage?.path === pathname) {
+      record(checkPage.status);
+      res.writeHead(checkPage.status, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(checkPage.body);
+      return;
+    }
 
     // --- Eval control endpoints ---
     if (pathname === "/_eval/ledger" && method === "GET") {
@@ -354,6 +363,10 @@ export async function startStandinServer(options = {}) {
   return {
     baseUrl,
     validToken: VALID_TOKEN,
+    checkPage(status, body) {
+      checkPage = { path: "/check/" + randomUUID(), status, body };
+      return baseUrl + checkPage.path;
+    },
     setMode(nextMode) {
       if (!VALID_MODES.has(nextMode)) throw new Error(`Invalid mode: ${nextMode}`);
       mode = nextMode;

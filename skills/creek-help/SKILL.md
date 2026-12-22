@@ -21,11 +21,11 @@ Always respond in the same language the user writes in. Keep CLI commands, flags
    - First time using Creek or unsure how to phrase a request → read [`references/how-to-ask.md`](references/how-to-ask.md).
    - Looking for a ready-to-paste prompt for a specific app or task → read [`references/recipes.md`](references/recipes.md).
    - Unsure which workflow handles their goal → summarize the matching playbook from [`../creek-mode/SKILL.md`](../creek-mode/SKILL.md).
-   - Asking what a sandbox is, what happens after it expires, or whether to sign up → read [`references/sandbox-and-account.md`](references/sandbox-and-account.md) and answer in its plain wording.
+   - Asking about a local demo, publishing or an expired link → read [accounts and publishing](references/account.md).
    - Asking how Creek works: environments, what previews can reach, `creek.toml` or wrangler config, when changes take effect → read [`references/how-creek-works.md`](references/how-creek-works.md) and answer at a developer's level. For exact options, check `npx -y creek@latest <command> --help` or the official links on that page instead of answering from memory.
-   - Asking how to sign in, where to type a command, how to enter an API key, or what it costs → read [`../creek-mode/references/user-steps.md`](../creek-mode/references/user-steps.md) and give the steps in full.
+   - Asking how to sign in, where to type a command, how to enter an API key, or what it costs → read [`../creek-mode/references/user-steps.md`](../creek-mode/references/user-steps.md) and explain the applicable steps. Do not start a login for a help question.
    - Asking what you just did, or saying they do not understand → explain in at most five short sentences without jargon: what changed, where to see it, and whether anything needs their attention. Do not repeat the technical report.
-   - Wondering whether something works without signing up → read [`../creek-mode/references/auth-matrix.md`](../creek-mode/references/auth-matrix.md) and [`../creek-mode/references/creek-facts.md`](../creek-mode/references/creek-facts.md).
+   - Wondering whether something works without signing in → read [`../creek-mode/references/auth-matrix.md`](../creek-mode/references/auth-matrix.md) and [`../creek-mode/references/creek-facts.md`](../creek-mode/references/creek-facts.md).
 2. **Keep it actionable and short:**
    - Give the direct answer first.
    - For a technical question, answer it and stop. Otherwise provide at most **one** copyable prompt tailored to what they asked, adapted from [`references/recipes.md`](references/recipes.md).

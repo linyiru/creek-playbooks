@@ -4,7 +4,7 @@
 
 ## Prerequisites
 
-**All commands in this playbook require `creek login`.** Start by running `npx -y creek@latest whoami --json`. If the user is unregistered, stop, explain that `db`, `env`, `domains`, and `projects` are unavailable without login, and give the [sign-in steps](../references/user-steps.md) (and remind them that anonymous sandboxes do not keep data across `creek claim`).
+**All cloud commands require `creek login`.** Check the [active identity](../references/auth-matrix.md), intended project and permissions first. Use the [sign-in steps](../references/user-steps.md) when needed.
 
 ## Workflows
 
@@ -56,6 +56,6 @@
    ```bash
    npx -y creek@latest projects delete <slug> --json
    ```
-4. Explicitly remind the user that deleting a project does **not** delete its team-owned D1, R2, or KV resources. To remove an auto-provisioned or attached resource afterward, detach it first (`creek db detach <name> --from <slug> --as <BINDING> --yes --json`) and then delete it (`creek db delete <name> --yes --json`).
+4. Explicitly remind the user that deleting a project does **not** delete its team-owned D1, R2, or KV resources. Resource removal requires separate authorization for each named resource and a check for other consumers. To remove a resource, detach it before deleting the project (`creek db detach <name> --from <slug> --as <BINDING> --yes --json`) and then delete it (`creek db delete <name> --yes --json`).
 
 **Evidence delivered:** Commands executed and summarized `--json` results (with secret values masked), post-action verification output (`db shell`, `env ls`, `domains ls`, `verify`, or `projects list`), and any required follow-up such as DNS records or running `ship` to pick up new env vars.
