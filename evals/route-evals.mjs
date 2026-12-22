@@ -53,6 +53,14 @@ const cases = [
   ["creek-help", "sandbox 是什麼意思？"],
   ["creek-help", "你剛剛做了什麼？我看不懂"],
   ["discover", "完全沒頭緒，想做個小工具但不知道該包含什麼，一步步引導我想清楚。"],
+  ["automate", "Push to main should deploy to Creek automatically. Set it up."],
+  ["automate", "幫我設定 GitHub Actions，每次推上去就自動部署到 Creek。"],
+  ["automate", "I want a Creek preview link on every pull request."],
+  ["ship", "Just deploy this repo to Creek production. Do not touch my code."],
+  ["ship", "程式不要改，直接幫我部署到正式環境就好。"],
+  ["creek-help", "How does Creek decide between creek.toml and wrangler.toml?"],
+  ["creek-help", "Creek 的 preview 跟正式環境是共用同一個資料庫嗎？"],
+  ["bug-fix", "creek deploy returned error timeout after 2 minutes."],
 ];
 
 const model = process.env.EVAL_MODEL;

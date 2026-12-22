@@ -18,6 +18,7 @@
      ```bash
      npx -y creek@latest db migrate --json
      ```
+     If `creek.toml` has `[release] migrations = true`, the production deploy applies them itself: run only the dry run, then deploy.
      (There is no top-level `creek migrate` command; pass `--name`, `--project <slug>`, or `--dir <path>` as needed, and `--resume` only to reconcile an interrupted migration.)
    - **Unregistered sandbox:** Explain upfront that every `creek deploy --sandbox` provisions a brand-new ephemeral D1 and auto-applies migrations, so existing sandbox data is **not** preserved across redeploys.
 4. **Make the smallest edit and build locally.** Keep shared schema/routes clean, keep `Cache-Control: no-store` on dynamic `GET` routes, and confirm the local build passes before deploying.

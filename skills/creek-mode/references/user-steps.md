@@ -36,7 +36,7 @@ If it does not work:
 Do not ask for the value in chat, and do not put it in a command you run: both keep a copy of it.
 
 1. The user signs in at [app.creek.dev](https://app.creek.dev), opens the project, and opens its environment variables page.
-2. They add the exact name you give them (for example `RESEND_API_KEY`), paste the value there, and save.
+2. They add the exact name you give them (for example `RESEND_API_KEY`), paste the value there, and save. If the project has branch previews, limit the variable to production unless previews need it.
 3. They come back and say "done".
 
 Then confirm that the **name** exists with `npx -y creek@latest env ls --project <slug> --json`, and deploy: a new value only takes effect on the next deploy.

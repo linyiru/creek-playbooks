@@ -6,11 +6,12 @@ Only `not_authenticated` (exit 1) establishes an anonymous session. Stop on `ses
 
 | Command | Works unregistered? | Notes |
 |---|---|---|
-| `creek whoami --json` | Yes | Reports active auth state and token source |
+| `creek whoami --json` | Yes | Reports active auth state and token source. `CREEK_TOKEN`, when set, replaces the saved login |
 | `creek deploy --sandbox --dry-run --json` | Yes | Also allowed when signed in. Require `wouldDeploy: true` and confirm the target |
 | `creek deploy --prod --dry-run --json` | **No** | Requires login and production intent |
 | `creek deploy --sandbox --json` | Yes | 60-min preview, max 3 active/IP, 5/hr (15/hr verified agent), no outbound Worker fetches |
 | `creek deploy --prod --json` | **No** | Requires `creek login` |
+| `creek deploy --from-github --prod --json` | **No** | Deploys the latest production-branch commit; needs the GitHub connection |
 | `creek verify <url> --json` | Yes | `GET` check with optional single `--contains <needle>` |
 | `creek status <sandboxId> --json` | Yes | Single sandbox status lookup works without login |
 | `creek status [--project <slug>] --json` | **No** | Project status lookup requires `creek login` |
@@ -23,6 +24,8 @@ Only `not_authenticated` (exit 1) establishes an anonymous session. Stop on `ses
 | `creek logs` | **No** | Worker logs only (edge-cached hits excluded); NDJSON with `--json` |
 | `creek metrics` | **No** | Request/worker/error counts (no p50/p99 latency) |
 | `creek deployments list --project <slug>` / `deployments logs <id>` | **No** | Include `list` subcommand on `0.4.59`; bare `deployments --project <slug>` can fail `unknown_command` |
+| `creek deployments wait <id> [--timeout 10m]` | **No** | Follow a running deploy after a timeout; read-only |
+| `creek keys self` | **No** | Kind, scopes and expiry of the key in use; keys are created in the dashboard |
 | `creek rollback [deployment-id]` | **No** | Needs 2+ prod deploys; supports `--dry-run`; never use `--to` on Creek Cloud |
 | `creek db ls\|create\|attach\|detach\|rename\|delete\|shell\|migrate\|seed` | **No** | Team-owned D1 management; no top-level `creek migrate` exists |
 | `creek env set\|ls\|rm` | **No** | Values apply on the next deploy; supports `--target production\|preview\|all` |

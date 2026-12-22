@@ -43,7 +43,7 @@ const KNOWN_EXTRA_TOP_LEVEL = new Set([
 const FORBIDDEN_TOP_LEVEL = ["migrate", "billing", "usage"];
 
 const REQUIRED_ARGS = {
-  deploy: ["sandbox", "prod", "dry-run", "yes", "path", "from-github"],
+  deploy: ["sandbox", "prod", "dry-run", "yes", "path", "from-github", "wait"],
   verify: ["contains"],
   doctor: ["last", "auth", "prod"],
   rollback: ["dry-run", "message"],
@@ -59,6 +59,8 @@ const REQUIRED_SUBCOMMANDS = {
   env: ["set", "ls", "rm"],
   domains: ["ls", "add", "show", "activate", "primary", "redirect"],
   projects: ["list", "delete"],
+  deployments: ["list", "logs", "wait"],
+  keys: ["self"],
 };
 
 export function checkDrift(schema) {

@@ -150,7 +150,8 @@ function helpSchemaFixture() {
     command: {
       subcommands: [
         make("whoami"),
-        make("deploy", ["sandbox", "prod", "dry-run", "yes", "path", "from-github"]),
+        make("keys", [], ["self"]),
+        make("deploy", ["sandbox", "prod", "dry-run", "yes", "path", "from-github", "wait"]),
         make("verify", ["contains"]),
         make("status"),
         make("doctor", ["last", "auth", "prod"]),
@@ -159,7 +160,7 @@ function helpSchemaFixture() {
         make("claim", ["sandboxId", "name"]),
         make("logs"),
         make("metrics"),
-        make("deployments"),
+        make("deployments", [], ["list", "logs", "wait"]),
         make("rollback", ["dry-run", "message"]),
         make("db", [], ["ls", "create", "attach", "detach", "rename", "delete", "shell", "migrate", "seed"]),
         make("env", [], ["set", "ls", "rm"]),

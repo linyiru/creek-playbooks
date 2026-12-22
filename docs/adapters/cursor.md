@@ -10,8 +10,7 @@ Clone `lipowen/creek-playbooks` and open the folder in Cursor. Cursor loads [`AG
 
 [`.cursor-plugin/plugin.json`](../../.cursor-plugin/plugin.json) exposes `./skills/` directly without duplicating files.
 
-- While this repository is private, load it from your local checkout path in Cursor's plugin settings (or continue using Option 1).
-- Once public, install it by pointing Cursor's plugin loader at `github.com/lipowen/creek-playbooks`.
+- Point Cursor's plugin loader at `github.com/lipowen/creek-playbooks`, or at a local checkout.
 
 ## Local verification
 
