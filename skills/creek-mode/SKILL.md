@@ -34,7 +34,8 @@ Examples of scope decisions
 | “幫我看手機版的導覽列有沒有被遮住” | Task |
 | “Can I build this without signing up?” | Task, read-only |
 | “I want to make something but have not decided what. Guide me” | Task, read-only |
-| “sandbox 是什麼意思？” / “What did you just do?” | Prompt |
+| “sandbox 是什麼意思？” / “What did you just do?” / “Does signing up cost money?” | Prompt |
+| “What is `creek login` and how do I do it?” / “`creek login` says command not found” | Prompt |
 | “昨天的網站打不開了” | Task |
 | “Explain how a river forms” | Unrelated |
 
@@ -60,16 +61,16 @@ Match the user's request to the primary playbook below and follow its steps in o
 | Idea is still fuzzy or user wants step-by-step questions to decide what to build (not a feasibility question about a named feature) | [`playbooks/discover.md`](playbooks/discover.md) | Read-only interview (one question per turn, max 4 turns, no jargon) into a v1 brief, then hand off to `prototype` or `start` |
 | Wants a first working version from a short description, or asks "can Creek do X?" (specific feasibility check, read-only) | [`playbooks/start.md`](playbooks/start.md) | Restate goal, check capability/auth fit (read-only if just asking), build smallest local version, hand off to `ship` |
 | Moving an existing app/repo from local or another hosting platform onto Creek (not a DB schema migration on an existing Creek app) | [`playbooks/migrate-to-creek.md`](playbooks/migrate-to-creek.md) | Audit framework/env/DB/outbound calls, map to `creek.toml` & adapter, run `doctor`, build, ship, verify |
-| Coming back to an app from an earlier session: the site made yesterday or before no longer opens, its temporary link expired or is lost, wants to continue without naming an edit, moved to another computer, or is handing the app over | [`playbooks/resume.md`](playbooks/resume.md) | Find the project, check the last link once (expired is not a bug), explain in plain words, hand off to `ship`, `promote`, or `change` |
+| Coming back to an app from an earlier session: the site made yesterday or before no longer opens, its temporary link expired or is lost, wants to pick it up again without naming an edit, moved to another computer, or is handing the app to a colleague | [`playbooks/resume.md`](playbooks/resume.md) | Find the project, check the last link once (expired is not a bug), explain in plain words, hand off to `ship`, `promote`, or `change` |
 | Unsure about layout, style, or interaction and wants to compare options | [`playbooks/prototype.md`](playbooks/prototype.md) | Build 2–3 throwaway variants behind one switcher in a scratch folder; result is a decision |
 | Ready to deploy verified work live | [`playbooks/ship.md`](playbooks/ship.md) | Local check → `whoami` → `deploy --dry-run` → explicit `--sandbox` or `--prod` → inspect `proof` |
-| Graduating an unregistered sandbox app to a permanent production project | [`playbooks/promote.md`](playbooks/promote.md) | `login` + `doctor --auth --prod`, optional `claim` (empty project), create/attach/migrate resources, set env, deploy `--prod`, verify |
+| Wants the site to stay online instead of disappearing after an hour: graduating an unregistered sandbox app to a permanent production project | [`playbooks/promote.md`](playbooks/promote.md) | `login` + `doctor --auth --prod`, optional `claim` (empty project), create/attach/migrate resources, set env, deploy `--prod`, verify |
 | Wants proof the live site works, mobile check, or pre-share safety check | [`playbooks/verify.md`](playbooks/verify.md) | Run `creek verify`, real write-then-read, save re-runnable check script, 375px check, secret/PII/SQL safety check |
 | Adding fields/features or running database schema migrations on an existing Creek app; editing its text, colors, or sizes; or undoing the last edit | [`playbooks/change.md`](playbooks/change.md) | Save point, pin live behavior first, plan DB schema migration safely (`db migrate` if logged in), edit, ship, re-run checks |
 | Deploy failed, app is broken, pasted error or screenshot, or stale data appears | [`playbooks/bug-fix.md`](playbooks/bug-fix.md) | Check known blocks before live reproduction, gather evidence, classify (code / config / rate limit or egress block), failing check first, minimal fix, verify live |
 | App feels slow or heavy and needs tuning | [`playbooks/perf.md`](playbooks/perf.md) | Measure live baseline first, try cheapest remedies first, stop at target, revert if no measured gain |
 | Production broke right after a deploy and needs immediate recovery | [`playbooks/rollback.md`](playbooks/rollback.md) | Restore previous active prod deployment first (`deployments` → `rollback`), verify recovery, hand broken ID to `bug-fix` |
-| Managing live DB data, API keys/env vars, custom domains, exports, or deleting a project | [`playbooks/operate.md`](playbooks/operate.md) | Account-only operations with confirmation before destructive steps and post-action verification |
+| Managing live DB data (see who signed up, correct or delete one entry), API keys/env vars, custom domains (use my own address), exports, or deleting a project | [`playbooks/operate.md`](playbooks/operate.md) | Account-only operations with confirmation before destructive steps and post-action verification |
 
 ## References
 
