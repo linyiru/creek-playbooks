@@ -56,7 +56,13 @@ Copy any prompt below, swap in your details, and send it to your agent. You do n
 ## Deploy & verify (`ship` / `verify`)
 
 - > Check my login state, dry-run the deploy, ship this app to Creek, and report the live URL with its deploy proof.
+- > Just deploy this repo to production. Do not change my code or add files. Give me the URL, the deployment ID, and the check result.
 - > Verify my deployed URL end to end: check expected headings, run a real write-then-read on the API, save a re-runnable check script, check mobile width, and make sure no secrets or private data leak before I share the link.
+
+## Deploy on every push (`automate`)
+
+- > Set up automatic deploys for this GitHub repo: pushing to `main` publishes to production. Tell me what pull request previews can access before turning them on.
+- > Add a GitHub Actions job that runs my tests and then deploys to Creek production. Tell me where to save the key myself.
 
 ## Change safely (`change`)
 

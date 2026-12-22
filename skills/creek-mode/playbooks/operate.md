@@ -26,6 +26,7 @@
    ```bash
    npx -y creek@latest env set <KEY> <VALUE> --target production|preview|all --json
    ```
+   Use `production` for anything that branch previews must not see. The default, `all`, includes previews.
    (Do not echo secret values back in your final message.)
 3. Remind the user that updated env vars return `applied: false, pendingDeploy: true` and take effect on the **next deploy** — run [`ship.md`](ship.md) when ready to activate them.
 4. Confirm variable names with `npx -y creek@latest env ls --project <slug> --json` (values are write-only; `valuesWriteOnly: true`).

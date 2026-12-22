@@ -14,7 +14,7 @@ git clone https://github.com/lipowen/creek-playbooks.git
 
 ## Option 2: Install via Agent Skills CLI
 
-Tools compatible with `skills` can install directly from the repository (or from a local clone while the repository is private):
+Tools compatible with `skills` can install directly from the repository (or from a local clone):
 
 ```bash
 npx skills add lipowen/creek-playbooks

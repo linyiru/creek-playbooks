@@ -35,8 +35,6 @@ Supports tools compatible with the [Agent Skills](https://agentskills.io) standa
 npx skills add lipowen/creek-playbooks
 ```
 
-> While `lipowen/creek-playbooks` is private, clone it first with your authenticated git account and pass the local directory path, or use Option B.
-
 ### Option B: Zero-install checkout
 
 Clone the repository and open it directly in any agent that reads `AGENTS.md` or `CLAUDE.md`:

@@ -17,7 +17,7 @@
      (There is no `--prod` flag on `creek claim`.)
    - Confirm `creek.toml` `[project].name` (or `wrangler.*` / `package.json` `name`) matches the claimed project slug so the subsequent production deploy targets that project instead of creating a separate orphan.
 3. **Provision persistent team-owned resources and run migrations (Requires `creek login`).**
-   - If `creek.toml` declares `[resources] database = true`, `creek deploy --prod` auto-provisions and attaches a team D1 named `creek-<uuid-hex>` (not the project slug), **but does not auto-apply `migrations/*.sql`** — run `creek db migrate` explicitly after the DB exists.
+   - If `creek.toml` declares `[resources] database = true`, `creek deploy --prod` auto-provisions and attaches a team D1 named `creek-<uuid-hex>` (not the project slug), **but does not auto-apply `migrations/*.sql`** — run `creek db migrate` explicitly after the DB exists. To have later production deploys apply them, offer `[release] migrations = true` ([details](../references/creek-facts.md)).
    - To create/name and attach team-owned resources upfront (both commands are idempotent):
      ```bash
      npx -y creek@latest db create <name> --json
@@ -35,6 +35,6 @@
    npx -y creek@latest env set <KEY> <VALUE> --target production --json
    ```
    Never commit secrets or echo secret values in replies. Re-enable any features that were deferred or mocked for anonymous sandbox (Worker-side outbound external API calls, Workers AI, Cron, or Queue).
-5. **Deploy to production and verify.** Hand off to [`ship.md`](ship.md) (`--prod --yes --json`), then [`verify.md`](verify.md). Point to [`operate.md`](operate.md) if the user wants to bind a custom domain next.
+5. **Deploy to production and verify.** Hand off to [`ship.md`](ship.md) (`--prod --yes --json`), then [`verify.md`](verify.md). Point to [`operate.md`](operate.md) for a custom domain, or [`automate.md`](automate.md) to deploy on every push.
 
 **Evidence delivered:** `whoami` and `doctor --auth --prod` results, reserved project slug and matching `creek.toml` name, resource creation/attachment and `db migrate` output, masked `env ls` summary, and the permanent production URL with `proof` and `verify` results.

@@ -4,7 +4,9 @@
 
 ## Steps
 
-**First rule out an expired preview.** A sandbox URL that returns `410` or shows "Sandbox Expired" has reached its 60-minute limit. Nothing is broken: go to [`resume.md`](resume.md).
+**First rule out a deploy that is still running.** `error: "timeout"` from `creek deploy` means that the CLI stopped waiting, not that the deploy failed. Do not redeploy or change code: follow the timeout step in [`ship.md`](ship.md).
+
+**Then rule out an expired preview.** A sandbox URL that returns `410` or shows "Sandbox Expired" has reached its 60-minute limit. Nothing is broken: go to [`resume.md`](resume.md).
 
 **If the report is only "it's broken",** open the last known link and look before asking. If you still cannot see a fault, ask one question: what did they click, and what happened instead? A screenshot is enough.
 
@@ -20,7 +22,7 @@
      - For unregistered users who need logs or build history, explain that `logs`, `deployments logs`, and `doctor --last` require `creek login`, and rely on live HTTP responses, local builds, and `creek status <sandboxId> --json`.
 3. **Classify the failure into one bucket.**
    - **Code error:** Runtime exception, bad route/SQL, frontend crash, or stale reads caused by missing `Cache-Control: no-store` on dynamic `GET` routes (sandboxes cache GETs without `private`/`no-store`/`no-cache` for 1 hour).
-   - **Config error:** Invalid `creek.toml`, missing binding, hand-edited `wrangler.toml`, missing `env` var (remember `creek env set` applies on the next deploy), or missing key scope (`creek doctor --auth --prod --json`).
+   - **Config error:** Invalid `creek.toml`, missing binding (adding `creek.toml` to a wrangler project replaces its bindings), missing `env` var (remember `creek env set` applies on the next deploy), or missing key scope (`creek doctor --auth --prod --json`).
    - **Rate limit or policy block:**
      - `429 active_sandbox_limit`: max 3 active sandboxes per IP (60-min TTL, CLI cannot delete old ones) — delete one of the user's own old sandboxes [through the API](../references/creek-facts.md) after they agree, wait for expiry, or sign in.
      - `429 rate_limited`: `5/hr` CLI/unverified (`15/hr` verified agent) — wait for `Retry-After` or run `creek login`.

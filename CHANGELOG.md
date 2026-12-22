@@ -12,15 +12,23 @@ All notable changes to `creek-playbooks` are documented in this file.
 - `docs/adapters/claude-code-desktop.md`: setup and first app in the Claude desktop app for people who do not use a terminal.
 - `preflight.mjs` stops a deploy that would publish agent files, notes, or `.env.*` variants from a static project folder, until `.assetsignore` lists them.
 - Route eval cases for returning, undo, and concept questions, plus agent scenario `E10`.
+- `automate` playbook: deploy on every push through the GitHub connection or a CI job, with the risks of previews and API keys stated first.
+- `how-creek-works.md` for developers: environments, what previews can reach, config file order, and when changes take effect. `creek-help` now answers these questions.
+- Deploy-only path in `ship`: no code edits, notes, or check scripts, and a three-line report.
+- Deploy timeouts are treated as still running: wait on the deployment ID instead of deploying again.
+- `[release] migrations = true`, `CREEK_TOKEN`, `deploy --from-github`, `deployments wait`, and `keys self` in the references, with drift checks for the new commands.
+- README starts with three entry points: new, already have an app, want to understand Creek.
 
 ### Changed
 
+- Projects with a wrangler config can deploy as they are. `migrate-to-creek` no longer requires `creek.toml`, and warns that adding one replaces the existing bindings.
 - Final reports start with the link, what to try, when it ends, and a next step. Technical evidence follows.
 - `change` covers small text and color edits and undoing the last edit, and makes a save point first.
 - Secrets are entered in the Creek dashboard by the user, never pasted into chat.
 
 ### Fixed
 
+- Removed instructions for a private repository, and set the Claude plugin version to `0.3.0` like the other manifests.
 - `npx skills add` no longer installs the contributor-only `verify-creek-playbooks` harness: its frontmatter is marked `metadata.internal: true`, which the Agent Skills installer skips.
 - Sandboxes can be ended early through the sandbox API from the same IP. Earlier wording said this was impossible.
 - Instructor notes no longer call a Creek account free.

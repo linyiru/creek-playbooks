@@ -8,7 +8,7 @@ Before creating files, check where you are. If the open folder is the `creek-pla
 
 ## `CREEK-NOTES.md`
 
-Create it in the app folder after the first successful deploy, and update it after each deploy, promotion, or rollback. Skip it when the user declines or the repository already has a place for this. Write it in the user's language. Keep it under 20 lines, and never include secrets or personal data.
+Create it in the app folder after the first successful deploy, and update it after each deploy, promotion, or rollback. Skip it when the user declines, only asked for a deploy, or the repository already has a place for this. Write it in the user's language. Keep it under 20 lines, and never include secrets or personal data.
 
 ```markdown
 # <App name>

@@ -26,8 +26,6 @@ Labels and requirements below follow the official [quickstart](https://code.clau
 7. **Install the playbooks.** Paste this as your message:
 
    > Check that Node.js 18 or newer works here. Then run `npx skills add lipowen/creek-playbooks -y -a claude-code` in this folder and tell me whether creek-mode and creek-help were installed.
-
-   While the repository is private, replace `lipowen/creek-playbooks` with the full path of the copy you downloaded.
 8. **Start a new session in the same folder** so the playbooks load. Type `/` in the prompt box: `creek-mode` and `creek-help` should be in the list.
 
 ## Your first app
@@ -72,6 +70,5 @@ To undo a change, say "Put it back the way it was before that change."
 ## Guiding a group
 
 - **Before the session,** have everyone finish steps 1 to 6 and confirm that `node -v` prints a version in the **Terminal** pane. Installing on the day is the slowest part.
-- **Hand out the playbooks as a ZIP** while the repository is private, and have people unzip it outside their app folder.
 - **Plan for shared Wi-Fi.** Only 3 active sandboxes are allowed per internet connection. See [`instructor-notes.md`](../instructor-notes.md).
 - **Run steps 7 and 8 and the sign-in once yourself** on a clean macOS and a clean Windows computer first.
